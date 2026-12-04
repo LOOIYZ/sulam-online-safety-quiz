@@ -52,17 +52,33 @@ export async function fetchOnlineLeaderboard() {
     const res = await fetch(LEADERBOARD_API_URL);
     const rows = await res.json();
     if (!Array.isArray(rows)) return null;
-    const records = rows.map((r, i) => {
-      const score = Number(r.score) || 0;
-      const total = Number(r.total) || 18;
+    // Group every submission by name (not case-sensitive, spaces ignored at the ends).
+    // A name used by several people (e.g. "Group 1") becomes ONE leaderboard entry showing the
+    // AVERAGE score and average time of its members. A name used once is just that person.
+    const groups = new Map();
+    rows.forEach((r) => {
+      const key = String(r.name || '').trim().toLowerCase();
+      if (!groups.has(key)) groups.set(key, { name: r.name || 'Wira PPR', list: [], firstTime: r.time });
+      groups.get(key).list.push(r);
+    });
+    const records = [...groups.values()].map((g, i) => {
+      const n = g.list.length;
+      const total = Number(g.list[0].total) || 18;
+      const avgScore = g.list.reduce((sum, r) => sum + (Number(r.score) || 0), 0) / n;
+      const timed = g.list.filter((r) => Number(r.timeSec) > 0);
+      const avgTime = timed.length
+        ? Math.round(timed.reduce((sum, r) => sum + Number(r.timeSec), 0) / timed.length)
+        : null;
+      const score = Math.round(avgScore * 10) / 10;
       return {
-        id: `${r.time}-${i}`,
-        name: r.name || 'Wira PPR',
+        id: `${g.firstTime}-${i}`,
+        name: g.name,
         score,
         total,
-        timeSec: Number(r.timeSec) || null,
-        percentage: Math.round((score / total) * 100),
-        date: formatDate(r.time)
+        count: n,
+        timeSec: avgTime,
+        percentage: Math.round((avgScore / total) * 100),
+        date: formatDate(g.firstTime)
       };
     });
     records.sort((a, b) => b.score - a.score || (a.timeSec ?? Infinity) - (b.timeSec ?? Infinity));
