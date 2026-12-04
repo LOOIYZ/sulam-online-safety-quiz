@@ -67,6 +67,9 @@ export default function App() {
   const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [leaderboardRecords, setLeaderboardRecords] = useState([]);
+  const [leaderboardLoading, setLeaderboardLoading] = useState(isOnlineLeaderboard());
+  // A retake in the same session is practice only: it is not saved to any leaderboard.
+  const [isPractice, setIsPractice] = useState(false);
 
   // Load translations based on lang
   const t = translations[lang] || translations.ms;
@@ -76,12 +79,18 @@ export default function App() {
     savePreferences({ lang, soundEnabled, lastPlayerName: playerName });
   }, [lang, soundEnabled, playerName]);
 
-  // Shows this phone's scores straight away, then replaces them with the shared
-  // leaderboard (all phones) when it is configured and reachable.
+  // With the shared leaderboard configured, show a loading state and then ONLY the shared
+  // scores (no flash of this phone's old local records). If it cannot be reached
+  // (no internet), fall back to this phone's own records.
   const refreshLeaderboard = async () => {
-    setLeaderboardRecords(getLeaderboard());
+    if (!isOnlineLeaderboard()) {
+      setLeaderboardRecords(getLeaderboard());
+      return;
+    }
+    setLeaderboardLoading(true);
     const online = await fetchOnlineLeaderboard();
-    if (online) setLeaderboardRecords(online);
+    setLeaderboardRecords(online ?? getLeaderboard());
+    setLeaderboardLoading(false);
   };
 
   useEffect(() => {
@@ -106,6 +115,7 @@ export default function App() {
   const handleStartQuiz = (name, mode) => {
     setPlayerName(name);
     setPlayMode(mode);
+    setIsPractice(false);
     setQuizQuestions(buildQuiz());
     setCurrentIndex(0);
     setScore(0);
@@ -157,21 +167,24 @@ export default function App() {
       setCurrentIndex(prev => prev + 1);
     } else {
       // Finished all questions!
-      const finished = {
-        name: playerName,
-        mode: playMode,
-        score,
-        total: quizQuestions.length,
-        timeSec: Math.round((Date.now() - startTimeRef.current) / 1000)
-      };
-      saveScoreToLeaderboard(finished);
-      setLeaderboardRecords(getLeaderboard());
-      submitScoreOnline(finished).then(refreshLeaderboard);
+      if (!isPractice) {
+        const finished = {
+          name: playerName,
+          mode: playMode,
+          score,
+          total: quizQuestions.length,
+          timeSec: Math.round((Date.now() - startTimeRef.current) / 1000)
+        };
+        saveScoreToLeaderboard(finished);
+        submitScoreOnline(finished).then(refreshLeaderboard);
+        refreshLeaderboard();
+      }
       setCurrentScreen('results');
     }
   };
 
   const handleRetakeQuiz = () => {
+    setIsPractice(true);
     setQuizQuestions(buildQuiz());
     setCurrentIndex(0);
     setScore(0);
@@ -231,6 +244,7 @@ export default function App() {
             questions={quizQuestions}
             playerName={playerName}
             playMode={playMode}
+            isPractice={isPractice}
             onRetake={handleRetakeQuiz}
             onOpenCertificate={() => setIsCertificateOpen(true)}
             onOpenEmergency={() => setIsEmergencyOpen(true)}
@@ -281,6 +295,7 @@ export default function App() {
         records={leaderboardRecords}
         onRefresh={refreshLeaderboard}
         canClear={!isOnlineLeaderboard()}
+        loading={leaderboardLoading}
         t={t}
         lang={lang}
       />
