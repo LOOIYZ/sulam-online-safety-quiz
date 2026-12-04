@@ -64,6 +64,7 @@ export const translations = {
     retakeQuizBtn: "Cuba Lagi (Latihan Sahaja)",
     practiceNote: "Ini percubaan latihan. Skor tidak dikira dalam papan pendahulu. Hanya percubaan pertama anda dikira.",
     loadingRecords: "Memuatkan papan pendahulu...",
+    newPlayerBtn: "Pemain Baharu (Kembali ke Halaman Utama)",
     shareWhatsAppBtn: "Kongsi ke WhatsApp Komuniti",
     
     // Certificate
@@ -161,6 +162,7 @@ export const translations = {
     retakeQuizBtn: "Try Again (Practice Only)",
     practiceNote: "This is a practice attempt. Its score does not count on the leaderboard. Only your first attempt counts.",
     loadingRecords: "Loading leaderboard...",
+    newPlayerBtn: "New Player (Back to Start)",
     shareWhatsAppBtn: "Share to Community WhatsApp",
 
     // Certificate
