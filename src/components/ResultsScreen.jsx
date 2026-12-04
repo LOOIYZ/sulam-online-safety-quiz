@@ -84,20 +84,20 @@ export default function ResultsScreen({
         </p>
 
         {/* Score Circles Grid */}
-        <div className="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
-          <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-            <span className="text-xs font-bold text-slate-500 block mb-1">{t.finalScoreLabel}</span>
-            <span className="text-xl sm:text-2xl font-black text-amber-600">{score} / {total}</span>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+          <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3 sm:block min-w-0">
+            <span className="text-sm sm:text-xs font-bold text-slate-500 sm:block sm:mb-1">{t.finalScoreLabel}</span>
+            <span className="whitespace-nowrap text-xl sm:text-2xl font-black text-amber-600">{score} / {total}</span>
           </div>
 
-          <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-            <span className="text-xs font-bold text-slate-500 block mb-1">{t.accuracyLabel}</span>
-            <span className="text-xl sm:text-2xl font-black text-slate-800">{percentage}%</span>
+          <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3 sm:block min-w-0">
+            <span className="text-sm sm:text-xs font-bold text-slate-500 sm:block sm:mb-1">{t.accuracyLabel}</span>
+            <span className="whitespace-nowrap text-xl sm:text-2xl font-black text-slate-800">{percentage}%</span>
           </div>
 
-          <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-            <span className="text-xs font-bold text-slate-500 block mb-1">{t.correctAnswersCount}</span>
-            <span className="text-xl sm:text-2xl font-black text-emerald-600">{score}</span>
+          <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3 sm:block min-w-0">
+            <span className="text-sm sm:text-xs font-bold text-slate-500 sm:block sm:mb-1">{t.correctAnswersCount}</span>
+            <span className="whitespace-nowrap text-xl sm:text-2xl font-black text-emerald-600">{score}</span>
           </div>
         </div>
 
@@ -114,7 +114,7 @@ export default function ResultsScreen({
             onClick={onOpenCertificate}
             className="w-full sm:w-auto flex-1 py-3.5 px-5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Award className="w-4 h-4" />
+            <Award className="w-4 h-4 shrink-0" />
             <span>{t.claimCertificateBtn}</span>
           </button>
 
@@ -123,7 +123,7 @@ export default function ResultsScreen({
             onClick={handleShareWhatsApp}
             className="w-full sm:w-auto py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Share2 className="w-4 h-4" />
+            <Share2 className="w-4 h-4 shrink-0" />
             <span>{t.shareWhatsAppBtn}</span>
           </button>
         </div>
@@ -134,26 +134,26 @@ export default function ResultsScreen({
             onClick={onRetake}
             className="text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer py-1"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
             <span>{t.retakeQuizBtn}</span>
           </button>
         </div>
       </div>
 
       {/* Emergency Quick Reminder Box */}
-      <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-md flex items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
+      <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
             <PhoneCall className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="text-xs font-bold text-red-400">INGAT NOMBOR INI</div>
             <div className="text-sm sm:text-base font-extrabold">National Scam Response Centre (NSRC) 997</div>
           </div>
         </div>
         <button
           onClick={onOpenEmergency}
-          className="shrink-0 text-xs font-bold text-amber-400 hover:underline"
+          className="self-start sm:self-auto text-sm sm:text-xs font-bold text-amber-400 hover:underline text-left"
         >
           {t.emergencyGuideBtn}
         </button>
@@ -167,7 +167,7 @@ export default function ResultsScreen({
           className="w-full flex items-center justify-between font-extrabold text-sm text-slate-800 hover:text-slate-950 transition-colors"
         >
           <span className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-amber-600" />
+            <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
             {t.reviewAnswersBtn} ({score}/{total} Betul)
           </span>
           {showReview ? (
