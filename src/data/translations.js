@@ -22,6 +22,7 @@ export const translations = {
     modeSolo: "Mod Individu",
     modeTeam: "Mod Pasukan / Komuniti",
     startQuizBtn: "Mula Cabaran Kuiz Sekarang",
+    quizInfo: "18 soalan • 15 saat setiap soalan • Soalan selepas No. 10 lebih sukar",
     viewLeaderboardBtn: "Papan Pendahulu (Leaderboard)",
     emergencyGuideBtn: "Kecemasan Scam: Apa Perlu Buat?",
 
@@ -39,6 +40,7 @@ export const translations = {
     // Explanation Modal
     correctTitle: "Tahniah! Jawapan Anda Tepat!",
     incorrectTitle: "Awas! Jawapan Kurang Tepat",
+    timeUpTitle: "Masa Tamat!",
     correctAnswerWas: "Jawapan Sebenar:",
     whyItMatters: "Mengapa Perkara Ini Penting:",
     goldenTip: "Tip Emas Keselamatan:",
@@ -115,6 +117,7 @@ export const translations = {
     modeSolo: "Solo Mode",
     modeTeam: "Team / Community Mode",
     startQuizBtn: "Start Quiz Challenge",
+    quizInfo: "18 questions • 15 seconds each • Questions after No. 10 get harder",
     viewLeaderboardBtn: "Leaderboard",
     emergencyGuideBtn: "Scammed? Emergency Guide",
 
@@ -132,6 +135,7 @@ export const translations = {
     // Explanation Modal
     correctTitle: "Awesome! You Got It Right!",
     incorrectTitle: "Watch Out! That's Not Quite Right",
+    timeUpTitle: "Time's Up!",
     correctAnswerWas: "Correct Answer:",
     whyItMatters: "Why This Matters:",
     goldenTip: "Golden Safety Rule:",
