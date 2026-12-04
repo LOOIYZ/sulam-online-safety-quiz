@@ -23,6 +23,7 @@ export default function ResultsScreen({
   playMode,
   isPractice = false,
   onRetake,
+  onNewPlayer,
   onOpenCertificate,
   onOpenEmergency,
   t,
@@ -143,6 +144,15 @@ export default function ResultsScreen({
           >
             <RotateCcw className="w-3.5 h-3.5 shrink-0" />
             <span>{t.retakeQuizBtn}</span>
+          </button>
+        </div>
+        <div className="mt-1 flex items-center justify-center">
+          <button
+            type="button"
+            onClick={onNewPlayer}
+            className="text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors cursor-pointer py-1 text-center"
+          >
+            {t.newPlayerBtn}
           </button>
         </div>
       </div>

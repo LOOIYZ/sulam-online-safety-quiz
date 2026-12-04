@@ -10,29 +10,35 @@ export default function QuizCard({
   totalQuestions,
   currentScore,
   onConfirmAnswer,
+  deadline,
+  alreadyAnswered = false,
   t,
   lang,
   onOptionClickSound
 }) {
   const [selectedOptionId, setSelectedOptionId] = useState(null);
-  const [remainingMs, setRemainingMs] = useState(QUESTION_SECONDS * 1000);
+  // `deadline` (a timestamp) comes from App.jsx and is saved with the progress, so a page
+  // refresh does not give the player a fresh 15 seconds.
+  const deadlineRef = useRef(deadline ?? Date.now() + QUESTION_SECONDS * 1000);
+  const [remainingMs, setRemainingMs] = useState(() => Math.max(0, deadlineRef.current - Date.now()));
 
   // Refs so the timer always sees the latest selection / callback without restarting.
   const selectedRef = useRef(null);
-  const lockedRef = useRef(false);
+  // Already answered (restored while the explanation was open): do not run the timer again.
+  const lockedRef = useRef(alreadyAnswered);
   const onConfirmRef = useRef(onConfirmAnswer);
   onConfirmRef.current = onConfirmAnswer;
 
   // 15-second countdown. App.jsx remounts this component for every question (key),
   // so each question starts a fresh timer. The timer stops once an answer is locked in.
   useEffect(() => {
-    const deadline = Date.now() + QUESTION_SECONDS * 1000;
+    const end = deadlineRef.current;
     const id = setInterval(() => {
       if (lockedRef.current) {
         clearInterval(id);
         return;
       }
-      const remain = Math.max(0, deadline - Date.now());
+      const remain = Math.max(0, end - Date.now());
       setRemainingMs(remain);
       if (remain <= 0) {
         lockedRef.current = true;
