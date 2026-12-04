@@ -21,6 +21,7 @@ export default function ResultsScreen({
   questions,
   playerName,
   playMode,
+  isPractice = false,
   onRetake,
   onOpenCertificate,
   onOpenEmergency,
@@ -82,6 +83,12 @@ export default function ResultsScreen({
         <p className="text-xs sm:text-sm text-slate-500 mb-6">
           {playerName} • {playMode === 'team' ? t.modeTeam : t.modeSolo}
         </p>
+
+        {isPractice && (
+          <div className="max-w-md mx-auto mb-4 p-3 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-sm font-semibold">
+            {t.practiceNote}
+          </div>
+        )}
 
         {/* Score Circles Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-md mx-auto mb-6">
