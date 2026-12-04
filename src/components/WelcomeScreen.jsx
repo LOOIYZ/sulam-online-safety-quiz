@@ -99,6 +99,7 @@ export default function WelcomeScreen({
             placeholder={playMode === 'team' ? teamPlaceholder : t.namePlaceholder}
             className="w-full min-h-[3.5rem] px-4 text-lg rounded-2xl border-2 border-slate-300 focus:border-blue-800 bg-white"
             maxLength={40}
+            required
             autoComplete="off"
           />
         </div>
