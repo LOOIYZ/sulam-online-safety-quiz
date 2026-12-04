@@ -14,6 +14,9 @@ import { sound } from './utils/sound';
 import { 
   getLeaderboard, 
   saveScoreToLeaderboard, 
+  submitScoreOnline,
+  fetchOnlineLeaderboard,
+  isOnlineLeaderboard,
   getSavedPreferences, 
   savePreferences 
 } from './utils/storage';
@@ -73,9 +76,21 @@ export default function App() {
     savePreferences({ lang, soundEnabled, lastPlayerName: playerName });
   }, [lang, soundEnabled, playerName]);
 
-  useEffect(() => {
+  // Shows this phone's scores straight away, then replaces them with the shared
+  // leaderboard (all phones) when it is configured and reachable.
+  const refreshLeaderboard = async () => {
     setLeaderboardRecords(getLeaderboard());
+    const online = await fetchOnlineLeaderboard();
+    if (online) setLeaderboardRecords(online);
+  };
+
+  useEffect(() => {
+    refreshLeaderboard();
   }, []);
+
+  useEffect(() => {
+    if (isLeaderboardOpen) refreshLeaderboard();
+  }, [isLeaderboardOpen]);
 
   const handleToggleLang = () => {
     const nextLang = lang === 'ms' ? 'en' : 'ms';
@@ -142,13 +157,16 @@ export default function App() {
       setCurrentIndex(prev => prev + 1);
     } else {
       // Finished all questions!
-      saveScoreToLeaderboard({
+      const finished = {
         name: playerName,
+        mode: playMode,
         score,
         total: quizQuestions.length,
         timeSec: Math.round((Date.now() - startTimeRef.current) / 1000)
-      });
+      };
+      saveScoreToLeaderboard(finished);
       setLeaderboardRecords(getLeaderboard());
+      submitScoreOnline(finished).then(refreshLeaderboard);
       setCurrentScreen('results');
     }
   };
@@ -261,7 +279,8 @@ export default function App() {
         isOpen={isLeaderboardOpen}
         onClose={() => setIsLeaderboardOpen(false)}
         records={leaderboardRecords}
-        onRefresh={() => setLeaderboardRecords(getLeaderboard())}
+        onRefresh={refreshLeaderboard}
+        canClear={!isOnlineLeaderboard()}
         t={t}
         lang={lang}
       />
