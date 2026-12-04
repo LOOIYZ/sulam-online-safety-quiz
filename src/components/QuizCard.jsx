@@ -4,6 +4,22 @@ import { ArrowRight, Check, Timer } from 'lucide-react';
 // Seconds allowed for every question.
 export const QUESTION_SECONDS = 15;
 
+// Long web addresses: allow a line break after / . - so they wrap at natural points
+// instead of in the middle of a word, and never run past the edge of the button.
+function renderOptionText(text) {
+  if (!text.includes('://')) return text;
+  return text.split(/([/.\-])/).map((part, i) =>
+    /^[/.\-]$/.test(part) ? (
+      <React.Fragment key={i}>
+        {part}
+        <wbr />
+      </React.Fragment>
+    ) : (
+      part
+    )
+  );
+}
+
 export default function QuizCard({
   question,
   currentIndex,
@@ -146,8 +162,12 @@ export default function QuizCard({
                 >
                   {isSelected ? <Check className="w-6 h-6" /> : letter}
                 </span>
-                <span className="text-lg font-semibold leading-snug">
-                  {opt.text[lang] || opt.text.ms}
+                <span
+                  className={`min-w-0 flex-1 font-semibold leading-snug [overflow-wrap:anywhere] ${
+                    (opt.text[lang] || opt.text.ms).includes('://') ? 'text-sm sm:text-base' : 'text-lg'
+                  }`}
+                >
+                  {renderOptionText(opt.text[lang] || opt.text.ms)}
                 </span>
               </button>
             );
