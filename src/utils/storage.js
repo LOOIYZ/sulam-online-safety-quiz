@@ -25,8 +25,9 @@ function formatDate(value) {
 }
 
 // Sends one finished quiz to the shared sheet. Never throws (a failed upload must not break the quiz).
+// Returns true when the request was sent (or there is nothing to send), false on a network error.
 export async function submitScoreOnline(entry) {
-  if (!isOnlineLeaderboard()) return;
+  if (!isOnlineLeaderboard()) return true;
   try {
     await fetch(LEADERBOARD_API_URL, {
       method: 'POST',
@@ -40,8 +41,10 @@ export async function submitScoreOnline(entry) {
         timeSec: entry.timeSec
       })
     });
+    return true;
   } catch {
-    // Ignore: the score is still saved on this phone.
+    // The score is still saved on this phone; the app retries sending it.
+    return false;
   }
 }
 
@@ -150,4 +153,71 @@ export function savePreferences(prefs) {
   } catch {
     // Ignore
   }
+}
+
+
+// ---------------------------------------------------------------------------
+// Quiz progress: lets a player refresh the page (or lose wifi for a moment)
+// and come back to exactly the same question / results screen.
+// ---------------------------------------------------------------------------
+const SESSION_KEY = 'sulam_quiz_session';
+const SESSION_MAX_AGE_MS = 3 * 60 * 60 * 1000; // ignore progress older than 3 hours
+
+export function saveSession(data) {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ ...data, savedAt: Date.now() }));
+  } catch {
+    // Ignore (private mode / storage full): the quiz still works, it just cannot be restored.
+  }
+}
+
+export function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || Date.now() - (data.savedAt || 0) > SESSION_MAX_AGE_MS) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export function clearSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Unsent scores: a finished score waits here until the shared leaderboard confirms
+// it was sent, so wifi lag or a refresh never loses a score.
+// ---------------------------------------------------------------------------
+const QUEUE_KEY = 'sulam_quiz_unsent_scores';
+
+export function getQueuedScores() {
+  try {
+    const raw = localStorage.getItem(QUEUE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeQueue(list) {
+  try {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+  } catch {
+    // Ignore
+  }
+}
+
+export function queueScore(entry) {
+  writeQueue([...getQueuedScores(), { ...entry, qid: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` }]);
+}
+
+export function removeQueuedScore(qid) {
+  writeQueue(getQueuedScores().filter((e) => e.qid !== qid));
 }
