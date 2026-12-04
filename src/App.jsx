@@ -77,7 +77,7 @@ export default function App() {
   // App UI State
   const [lang, setLang] = useState(initialPrefs.lang || 'ms');
   const [soundEnabled, setSoundEnabled] = useState(initialPrefs.soundEnabled !== false);
-  const [playerName, setPlayerName] = useState(restored?.playerName ?? initialPrefs.lastPlayerName ?? '');
+  const [playerName, setPlayerName] = useState(restored?.playerName ?? ''); // never prefilled from an earlier visit
   const [playMode, setPlayMode] = useState(restored?.playMode ?? 'individual');
 
   // Screen routing: 'welcome' | 'quiz' | 'results'
@@ -112,8 +112,8 @@ export default function App() {
 
   useEffect(() => {
     sound.setMuted(!soundEnabled);
-    savePreferences({ lang, soundEnabled, lastPlayerName: playerName });
-  }, [lang, soundEnabled, playerName]);
+    savePreferences({ lang, soundEnabled, lastPlayerName: '' });
+  }, [lang, soundEnabled]);
 
   // With the shared leaderboard configured, show a loading state and then ONLY the shared
   // scores (no flash of this phone's old local records). If it cannot be reached
@@ -296,6 +296,8 @@ export default function App() {
   const handleNewPlayer = () => {
     clearSession();
     setPendingAnswer(null);
+    setPlayerName('');
+    setPlayMode('individual');
     setCurrentScreen('welcome');
     sound.playClick();
   };
