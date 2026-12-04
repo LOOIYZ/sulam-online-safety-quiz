@@ -1,538 +1,547 @@
 /**
- * Bilingual quiz questions based directly on the WIX2001 SULAM BOOTCAMP / PPR PANTAI RIA BLOK C presentation:
- * "Online Safety & AI Deepfake Awareness (Keselamatan Dalam Talian & Kesedaran Deepfake AI)"
- * Motto: "Berhenti, Semak, Lapor — Stop, Check, Report | NSRC 997"
+ * Bilingual question bank for the SULAM Online Safety & Deepfake quiz.
+ *
+ * - tier "easy": based on the talk and demo slides (used for questions 1-10)
+ * - tier "hard": scenario / analysis questions that go beyond the slides (used for questions 11-18)
+ * - Each player gets a random 10 easy + 8 hard, in random order, with shuffled options (see App.jsx).
+ *
+ * Writing rules for this bank (keep them when adding questions):
+ * 1. The question text and options must never reveal the answer to this question or any other question.
+ * 2. A fact that is the answer to one question (e.g. the hotline number) must not appear in another
+ *    question's text, options or explanation.
+ * 3. Keep the correct option about the same length as the wrong ones.
  */
 
-export const quizQuestions = [
-  {
-    id: 1,
-    category: "statistics",
-    categoryLabel: {
-      ms: "Statistik & Realiti",
-      en: "Statistics & Reality"
-    },
-    slideRef: "Slide 2: Scams Hit Close to Home",
-    scenarioType: "stat_card",
-    question: {
-      ms: "Berdasarkan statistik rasmi jenayah penipuan di Malaysia, berapakah jumlah kerugian akibat scam yang direkodkan pada tahun 2025 sahaja?",
-      en: "Based on official scam statistics in Malaysia, what was the total financial loss recorded due to scams in 2025 alone?"
-    },
-    options: [
-      { id: "a", text: { ms: "RM 50 Juta", en: "RM 50 Million" }, isCorrect: false },
-      { id: "b", text: { ms: "RM 500 Juta", en: "RM 500 Million" }, isCorrect: false },
-      { id: "c", text: { ms: "RM 2.97 Bilion", en: "RM 2.97 Billion" }, isCorrect: true },
-      { id: "d", text: { ms: "RM 10.9 Bilion", en: "RM 10.9 Billion" }, isCorrect: false }
+const LETTERS = ['a', 'b', 'c', 'd'];
+
+// opts: [ [ms, en, isCorrect], ... ]  (en may be omitted by passing null to reuse ms)
+function make(id, tier, category, labelMs, labelEn, qMs, qEn, opts, expMs, expEn) {
+  return {
+    id,
+    tier,
+    category,
+    categoryLabel: { ms: labelMs, en: labelEn },
+    question: { ms: qMs, en: qEn },
+    options: opts.map(([ms, en, isCorrect], i) => ({
+      id: LETTERS[i],
+      text: { ms, en: en ?? ms },
+      isCorrect: Boolean(isCorrect)
+    })),
+    explanation: { ms: expMs, en: expEn }
+  };
+}
+
+/* ====================== EASY (slide based) ====================== */
+const easy = [
+  make('e1', 'easy', 'statistics',
+    'Statistik Scam', 'Scam Statistics',
+    'Berapakah jumlah kerugian akibat penipuan dalam talian yang direkodkan di Malaysia pada tahun 2025?',
+    'How much was lost to online scams in Malaysia in 2025?',
+    [
+      ['RM50 Juta', 'RM50 Million'],
+      ['RM500 Juta', 'RM500 Million'],
+      ['RM2.97 Bilion', 'RM2.97 Billion', true],
+      ['RM10.9 Bilion', 'RM10.9 Billion']
     ],
-    explanation: {
-      ms: "Tepat sekali! Pada tahun 2025 sahaja, rakyat Malaysia kehilangan RM2.97 Bilion dalam lebih 66,000 kes. Hanya RM10.9 Juta yang berjaya dipulihkan melalui mahkamah. Ini membuktikan pencegahan adalah pertahanan terbaik!",
-      en: "Correct! In 2025 alone, Malaysians lost RM2.97 Billion across 66,000+ online fraud cases. Only RM10.9M was recovered via courts. This proves that prevention is always better than recovery!"
-    },
-    keyTip: {
-      ms: "Pencegahan adalah pertahanan terbaik — Prevention beats recovery.",
-      en: "Prevention beats recovery — Stop, Check, Report before taking any financial action."
-    }
-  },
-  {
-    id: 2,
-    category: "fake_authority",
-    categoryLabel: {
-      ms: "Panggilan Palsu",
-      en: "Fake Authority Calls"
-    },
-    slideRef: "Slide 3: Panggilan Palsu / Fake Authority Calls",
-    scenarioType: "call_mockup",
-    scenarioData: {
-      callerName: "Inspektor Daniel - Ibu Pejabat Polis Bukit Aman",
-      dialogue: "Akaun Encik terlibat kes penggubahan wang haram! Waran tangkap telah dikeluarkan. Pindahkan RM3,500 ke akaun audit sementara sekarang dan berikan nombor OTP untuk semakan!",
-      urgency: "Mendesak / 10 Minit Sahaja"
-    },
-    question: {
-      ms: "Anda menerima panggilan yang mendakwa dari PDRM atau LHDN, mengugut waran tangkap dan meminta pindahan wang segera serta kod TAC/OTP. Apakah tindakan yang wajar?",
-      en: "You receive a call claiming to be from PDRM or LHDN, threatening an arrest warrant and demanding an immediate money transfer along with your TAC/OTP. What should you do?"
-    },
-    options: [
-      { id: "a", text: { ms: "Pindahkan separuh wang dahulu dan berikan OTP", en: "Transfer half the amount first and share the OTP" }, isCorrect: false },
-      { id: "b", text: { ms: "Letak telefon serta-merta! Polis & bank sebenar TIDAK PERNAH meminta OTP atau pindahan wang melalui telefon", en: "Hang up immediately! Real police & banks NEVER ask for OTP or money transfers over the phone" }, isCorrect: true },
-      { id: "c", text: { ms: "Minta diskaun wang jaminan daripada pemanggil", en: "Ask the caller for a discount on the bail amount" }, isCorrect: false },
-      { id: "d", text: { ms: "Ikut semua arahan kerana takut akaun dibekukan", en: "Follow all instructions out of fear of account freezing" }, isCorrect: false }
+    'Rakyat Malaysia kehilangan RM2.97 bilion akibat scam pada tahun 2025. Mencegah jauh lebih berkesan daripada cuba mendapatkan semula wang yang sudah hilang.',
+    'Malaysians lost RM2.97 billion to scams in 2025. Preventing a scam is far more effective than trying to recover money that is already gone.'
+  ),
+
+  make('e2', 'easy', 'fake_authority',
+    'Panggilan Palsu', 'Fake Authority Calls',
+    'Seseorang menelefon mengaku pegawai PDRM atau LHDN, mengugut waran tangkap dan menyuruh anda memindahkan wang serta memberi kod TAC/OTP. Apakah tindakan yang betul?',
+    'A caller claims to be from PDRM or LHDN, threatens an arrest warrant and tells you to transfer money and give your TAC/OTP. What is the right action?',
+    [
+      ['Ikut arahan sepenuhnya supaya akaun tidak dibekukan oleh pihak berkuasa', 'Follow the instructions fully so your account is not frozen by the authorities'],
+      ['Putuskan panggilan kerana agensi sebenar tidak minta OTP atau wang', 'Hang up, because real agencies never ask for OTP or money', true],
+      ['Minta pemanggil mengurangkan jumlah wang jaminan yang dituntut itu', 'Ask the caller to reduce the bail amount that is being demanded'],
+      ['Berikan OTP sahaja tetapi enggan memindahkan sebarang wang', 'Give only the OTP but refuse to transfer any money']
     ],
-    explanation: {
-      ms: "PDRM, LHDN, JPJ, atau Mahkamah TIDAK PERNAH membuat panggilan untuk meminta pindahan wang ke akaun peribadi/audit atau meminta kod OTP. Taktik takut dan desakan masa adalah ciri utama scammer!",
-      en: "PDRM, LHDN, JPJ, and Courts NEVER call citizens to demand fund transfers to third-party accounts or request OTP codes. Fear tactics and false urgency are classic scam hallmarks!"
-    },
-    keyTip: {
-      ms: "Ingat: Polis & bank sebenar TIDAK pernah meminta OTP atau pindahan wang melalui telefon.",
-      en: "Remember: Real police & banks NEVER ask for OTP or money transfers over the phone."
-    }
-  },
-  {
-    id: 3,
-    category: "apk_scam",
-    categoryLabel: {
-      ms: "Bungkusan Palsu & APK",
-      en: "Fake Parcel & APK Scam"
-    },
-    slideRef: "Slide 4: Bungkusan Palsu / Fake Parcel APK",
-    scenarioType: "sms_apk_mockup",
-    scenarioData: {
-      sender: "+91 99498 56841 / PosLaju Notice",
-      filename: "PosLaju_Tracking.apk",
-      filesize: "4.7 MB",
-      message: "Bungkusan anda tersangkut di cawangan. Sila muat turun dan pasang aplikasi PosLaju_Tracking.apk untuk semak status dan bayar caj pelepasan RM2.50."
-    },
-    question: {
-      ms: "Anda menerima mesej WhatsApp/SMS mengenai bungkusan atau bil elektrik tertunggak dengan fail lampiran bernama 'PosLaju_Tracking.apk' atau 'Electricity_bill_update.apk'. Mengapakah fail APK ini sangat BERBAHAYA?",
-      en: "You get a WhatsApp/SMS regarding a parcel or overdue electric bill with an attached file named 'PosLaju_Tracking.apk' or 'Electricity_bill_update.apk'. Why is this APK file extremely DANGEROUS?"
-    },
-    options: [
-      { id: "a", text: { ms: "Ia hanya memakan ruang memori telefon pintar anda", en: "It simply takes up storage space on your smartphone" }, isCorrect: false },
-      { id: "b", text: { ms: "Fail APK ini mencuri mesej SMS, butiran log masuk perbankan & kod OTP anda", en: "This APK file steals your SMS messages, banking login credentials & OTP codes" }, isCorrect: true },
-      { id: "c", text: { ms: "Ia menukar nada dering telefon anda tanpa kebenaran", en: "It changes your phone ringtone without permission" }, isCorrect: false },
-      { id: "d", text: { ms: "Tiada bahaya kerana ia dihantar menggunakan logo rasmi", en: "There is no danger because it carries an official logo" }, isCorrect: false }
+    'PDRM, LHDN, JPJ dan mahkamah tidak pernah menelefon untuk meminta pindahan wang ke akaun peribadi atau kod OTP. Ugutan dan desakan ialah ciri utama penipu.',
+    'PDRM, LHDN, JPJ and the courts never call to ask for transfers to personal accounts or OTP codes. Threats and pressure are the hallmark of scammers.'
+  ),
+
+  make('e3', 'easy', 'apk_scam',
+    'Bungkusan Palsu & APK', 'Fake Parcel & APK',
+    'Anda menerima WhatsApp tentang bungkusan tersangkut bersama fail bernama PosLaju_Tracking.apk. Mengapakah memasang fail ini berbahaya?',
+    'You receive a WhatsApp about a stuck parcel with a file named PosLaju_Tracking.apk. Why is installing this file dangerous?',
+    [
+      ['Ia hanya memenuhkan ruang simpanan telefon anda', 'It only fills up your phone storage'],
+      ['Ia boleh mencuri SMS, log masuk bank dan kod OTP anda', 'It can steal your SMS, bank logins and OTP codes', true],
+      ['Ia menukar nada dering dan latar skrin tanpa kebenaran', 'It changes your ringtone and wallpaper without permission'],
+      ['Ia memperlahankan sambungan internet selama sehari', 'It slows down your internet connection for a day']
     ],
-    explanation: {
-      ms: "APK adalah aplikasi Android yang tidak disahkan dari Google Play Store. Apabila dipasang, malware ini akan membaca SMS anda (termasuk TAC/OTP bank) dan menghantar kata laluan anda terus kepada scammer!",
-      en: "APK files from outside Google Play Store are untrusted. Once installed, this spyware reads your SMS messages (intercepting bank OTPs/TACs) and forwards your credentials directly to fraudsters!"
-    },
-    keyTip: {
-      ms: "JANGAN MUAT TURUN / NEVER INSTALL fail .apk dari SMS atau WhatsApp. Padam mesej serta-merta!",
-      en: "NEVER INSTALL .apk files from SMS or WhatsApp. Delete the message immediately!"
-    }
-  },
-  {
-    id: 4,
-    category: "phone_clinic",
-    categoryLabel: {
-      ms: "Klinik Telefon Pintar",
-      en: "Phone Clinic Settings"
-    },
-    slideRef: "Slide 4 & 12: Phone Clinic - Block Unknown Apps",
-    scenarioType: "settings_toggle",
-    question: {
-      ms: "Di bawah program 'Klinik Telefon' SULAM, apakah langkah perlindungan teknikal yang disarankan untuk disekat (block) pada setiap telefon Android penduduk?",
-      en: "Under the SULAM 'Phone Clinic' program, what critical protection setting should be blocked/disabled on every resident's Android smartphone?"
-    },
-    options: [
-      { id: "a", text: { ms: "Sekat tetapan 'Install Unknown Apps' (Pasang Apl Tidak Diketahui)", en: "Block/disable 'Install Unknown Apps' setting" }, isCorrect: true },
-      { id: "b", text: { ms: "Matikan sambungan Wi-Fi dan Bluetooth setiap hari", en: "Turn off Wi-Fi and Bluetooth connections permanently" }, isCorrect: false },
-      { id: "c", text: { ms: "Nyahpasang (uninstall) aplikasi WhatsApp", en: "Uninstall the WhatsApp application completely" }, isCorrect: false },
-      { id: "d", text: { ms: "Padam semua nombor telefon keluarga dalam senarai kenalan", en: "Delete all family contact numbers" }, isCorrect: false }
+    'Fail APK dari luar kedai aplikasi rasmi tidak disahkan. Selepas dipasang, ia boleh membaca SMS anda termasuk kod OTP bank dan menghantarnya kepada penipu.',
+    'APK files from outside the official app store are unverified. Once installed, they can read your SMS, including bank OTPs, and forward them to scammers.'
+  ),
+
+  make('e4', 'easy', 'phone_clinic',
+    'Klinik Telefon', 'Phone Clinic',
+    'Dalam Klinik Telefon, tetapan Android manakah yang perlu disekat supaya fail berbahaya tidak boleh dipasang secara tidak sengaja?',
+    'In the Phone Clinic, which Android setting should be blocked so harmful files cannot be installed by accident?',
+    [
+      ['Wi-Fi Calling (Panggilan Wi-Fi)', 'Wi-Fi Calling'],
+      ['Install Unknown Apps', 'Install Unknown Apps', true],
+      ['Bluetooth Pairing (Sambungan Bluetooth)', 'Bluetooth Pairing'],
+      ['Auto-Update Apps', 'Auto-Update Apps']
     ],
-    explanation: {
-      ms: "Dengan mematikan kebenaran 'Install Unknown Apps', telefon Android anda tidak akan membenarkan fail APK berbahaya dipasang dari WhatsApp, Telegram atau pelayar web secara sengaja atau tidak sengaja.",
-      en: "By disabling 'Install Unknown Apps', your Android device refuses to install harmful APKs downloaded via WhatsApp, Telegram, or browsers, preventing malware infections."
-    },
-    keyTip: {
-      ms: "Pergi ke Tetapan > Keselamatan > Sekat 'Install Unknown Apps' dan aktifkan WhatsApp 2-Factor Authentication (2FA).",
-      en: "Go to Settings > Security > Block 'Install Unknown Apps' and turn on WhatsApp 2-Factor Authentication (2FA)."
-    }
-  },
-  {
-    id: 5,
-    category: "phishing",
-    categoryLabel: {
-      ms: "Semak Pautan (Phishing)",
-      en: "Check Links First (Phishing)"
-    },
-    slideRef: "Slide 5: Semak Pautan / Check Links First",
-    scenarioType: "url_inspector",
-    scenarioData: {
-      target: "Portal Bantuan Kerajaan",
-      links: [
-        { url: "https://www.ekasih.gov.my", label: "Pilihan A", status: "real" },
-        { url: "https://bantuan-tunai-gov.xyz/login", label: "Pilihan B", status: "fake" },
-        { url: "https://maybank2u-verify.top/login", label: "Pilihan C", status: "fake" },
-        { url: "https://bantu4n-may-terkin1-c75rcvg.vercel.app", label: "Pilihan D", status: "fake" }
-      ]
-    },
-    question: {
-      ms: "Antara pautan (URL) berikut, manakah pautan yang SAH dan RASMI untuk portal bantuan kerajaan Malaysia?",
-      en: "Among the following links (URLs), which one is LEGITIMATE and OFFICIAL for a Malaysian government aid portal?"
-    },
-    options: [
-      { id: "a", text: { ms: "bantuan-tunai-gov.xyz/login", en: "bantuan-tunai-gov.xyz/login" }, isCorrect: false },
-      { id: "b", text: { ms: "https://www.ekasih.gov.my", en: "https://www.ekasih.gov.my" }, isCorrect: true },
-      { id: "c", text: { ms: "maybank2u-verify.top/login", en: "maybank2u-verify.top/login" }, isCorrect: false },
-      { id: "d", text: { ms: "bantu4n-may-terkin1-c75rcvg.vercel.app/2", en: "bantu4n-may-terkin1-c75rcvg.vercel.app/2" }, isCorrect: false }
+    'Dengan menyekat tetapan ini, telefon Android anda akan menolak pemasangan fail APK yang dimuat turun melalui WhatsApp, Telegram atau pelayar web.',
+    'With this setting blocked, your Android phone refuses to install APK files downloaded through WhatsApp, Telegram or a web browser.'
+  ),
+
+  make('e5', 'easy', 'phishing',
+    'Semak Pautan', 'Check the Link',
+    'Manakah antara pautan berikut ialah portal bantuan kerajaan Malaysia yang sah?',
+    'Which of these links is a legitimate Malaysian government aid portal?',
+    [
+      ['https://bantuan-tunai-gov.xyz/login', null],
+      ['https://semakan-str-2026.online/daftar', null],
+      ['https://www.ekasih.gov.my', null, true],
+      ['https://bantu4n-terkini-c75rcvg.vercel.app', null]
     ],
-    explanation: {
-      ms: "Portal rasmi agensi kerajaan Malaysia sentiasa menggunakan akhiran domain '.gov.my' (seperti www.ekasih.gov.my atau bantuantunai.hasil.gov.my). Domain pelik seperti .xyz, .top, .online, atau vercel.app adalah laman penipuan!",
-      en: "Official Malaysian government portals ALWAYS end with '.gov.my' (such as www.ekasih.gov.my or bantuantunai.hasil.gov.my). Suspicious suffixes like .xyz, .top, .online, or vercel.app are phishing traps!"
-    },
-    keyTip: {
-      ms: "Sentiasa semak akhiran rasmi .gov.my atau .com.my sebelum memasukkan sebarang maklumat peribadi.",
-      en: "Always check the official .gov.my or .com.my domain suffix before entering sensitive credentials."
-    }
-  },
-  {
-    id: 6,
-    category: "fake_str",
-    categoryLabel: {
-      ms: "Kes Sebenar: Pautan STR Palsu",
-      en: "Real Case: Fake STR Phishing"
-    },
-    slideRef: "Slide 6 & 7: AWAS! Pautan STR Palsu & Facebook Ads",
-    scenarioType: "telegram_phish_mockup",
-    scenarioData: {
-      headline: "SEMAKAN STATUS KELAYAKAN PENERIMA STR FASA 1 2026",
-      posterDomain: "bantuanonline.my",
-      actualLink: "https://register.ntfy-my.online/str",
-      telegramTrap: "Sila masukkan nombor telefon dan kod pengesahan login Telegram 5-digit anda untuk semak kelayakan."
-    },
-    question: {
-      ms: "Anda terjumpa iklan tajaan (Sponsored) di media sosial mengenai 'Semak Bantuan RM1200 Penerima STR'. Apabila diklik, laman tersebut meminta anda memasukkan kod SMS 5-digit Telegram. Apakah yang sebenarnya cuba dilakukan oleh scammer?",
-      en: "You encounter a Sponsored post on social media regarding 'Check RM1200 STR Cash Aid'. Clicking it opens a webpage asking for your 5-digit Telegram login SMS code. What are the scammers actually trying to do?"
-    },
-    options: [
-      { id: "a", text: { ms: "Mengesahkan kelayakan akaun Telegram anda untuk menerima wang bantuan", en: "Verifying your Telegram account eligibility to receive cash aid" }, isCorrect: false },
-      { id: "b", text: { ms: "Merampas akaun Telegram anda untuk menipu kenalan dan keluarga anda meminta pinjaman wang", en: "Hijacking your Telegram account to impersonate you and scam your friends/family for money" }, isCorrect: true },
-      { id: "c", text: { ms: "Menghantar mesej tahniah secara automatik melalui Telegram", en: "Automatically sending congratulations messages through Telegram" }, isCorrect: false },
-      { id: "d", text: { ms: "Mendaftar anda ke dalam kumpulan kebajikan penduduk PPR", en: "Registering you into a PPR residents community welfare group" }, isCorrect: false }
+    'Portal rasmi agensi kerajaan Malaysia berakhir dengan .gov.my. Pautan yang berakhir dengan hujung lain seperti .xyz atau .online ialah laman penipuan.',
+    'Official Malaysian government portals end with .gov.my. Links with other endings such as .xyz or .online are phishing sites.'
+  ),
+
+  make('e6', 'easy', 'fake_str',
+    'Iklan STR Palsu', 'Fake STR Ad',
+    'Satu iklan tajaan menawarkan semakan bantuan RM1,200 untuk penerima STR. Laman itu meminta kod 5 digit yang dihantar oleh Telegram ke telefon anda. Apakah sebenarnya yang penipu cuba lakukan?',
+    'A sponsored ad offers an RM1,200 STR aid check. The page asks for the 5-digit code Telegram sends to your phone. What are the scammers really trying to do?',
+    [
+      ['Mengesahkan akaun Telegram anda layak menerima bantuan', 'Confirm that your Telegram account qualifies for the aid'],
+      ['Mengambil alih akaun Telegram anda untuk menipu kenalan anda', 'Take over your Telegram account to scam your contacts', true],
+      ['Mendaftarkan anda ke dalam kumpulan bantuan penduduk PPR', 'Register you in a PPR residents aid group'],
+      ['Menghantar mesej tahniah automatik kepada senarai kenalan anda', 'Send an automatic congratulations message to your contacts']
     ],
-    explanation: {
-      ms: "Ini adalah taktik 'Telegram Hijack'. Kod 5-digit yang dihantar melalui SMS adalah kod log masuk rasmi akaun Telegram anda. Jika anda memasukkannya ke laman web scammer, mereka akan mengambil alih akaun anda dan menipu semua kenalan anda!",
-      en: "This is a notorious 'Telegram Hijack' trap. The 5-digit code is your official Telegram login session code. Entering it gives the scammer full remote control of your Telegram account to impersonate you and solicit money from loved ones!"
-    },
-    keyTip: {
-      ms: "Perangkap Kod OTP: Jangan sesekali masukkan kod login Telegram pada mana-mana laman web luaran!",
-      en: "OTP Trap: Never enter your Telegram or banking login OTP codes on external websites!"
-    }
-  },
-  {
-    id: 7,
-    category: "telegram_recovery",
-    categoryLabel: {
-      ms: "Tindakan Pantas Telegram",
-      en: "Emergency Telegram Action"
-    },
-    slideRef: "Slide 6: Berhenti, Semak, Lapor - Telegram Compromised",
-    scenarioType: "instruction_steps",
-    question: {
-      ms: "Jika seorang jiran atau ahli keluarga secara tidak sengaja telah menekan pautan STR palsu dan memasukkan kod Telegram mereka, apakah langkah kecemasan segera yang PERLU diambil di aplikasi Telegram?",
-      en: "If a neighbour or family member accidentally tapped a fake STR link and submitted their Telegram code, what immediate emergency action MUST be performed inside Telegram?"
-    },
-    options: [
-      { id: "a", text: { ms: "Padam aplikasi Telegram daripada telefon dan beli telefon baru", en: "Delete Telegram from the phone and purchase a new device" }, isCorrect: false },
-      { id: "b", text: { ms: "Buka Telegram > Settings > Devices > Tekan 'Terminate All Other Sessions' dan hubungi NSRC 997", en: "Open Telegram > Settings > Devices > Tap 'Terminate All Other Sessions' and call NSRC 997" }, isCorrect: true },
-      { id: "c", text: { ms: "Tunggu 3 hari untuk akaun dibersihkan secara automatik", en: "Wait 3 days for the account to automatically cleanse itself" }, isCorrect: false },
-      { id: "d", text: { ms: "Hantar mesej ke semua grup meminta jangan balas mesej", en: "Spam all chat groups asking everyone not to reply" }, isCorrect: false }
+    'Kod 5 digit itu ialah kod log masuk akaun Telegram anda. Sesiapa yang memilikinya boleh mengawal akaun anda dan memujuk kenalan anda memindahkan wang.',
+    'That 5-digit code is the login code for your Telegram account. Whoever has it can control your account and persuade your contacts to send money.'
+  ),
+
+  make('e7', 'easy', 'telegram_recovery',
+    'Akaun Telegram Dirampas', 'Hijacked Telegram Account',
+    'Jiran anda tersilap memasukkan kod log masuk Telegram ke laman palsu. Apakah langkah segera yang perlu dibuat dalam aplikasi Telegram?',
+    'Your neighbour entered their Telegram login code on a fake site. What immediate step should be taken inside the Telegram app?',
+    [
+      ['Buang aplikasi Telegram dan beli telefon baharu', 'Delete Telegram and buy a brand new phone'],
+      ['Buka Settings > Devices dan tekan Terminate All Other Sessions', 'Open Settings > Devices > Terminate All Other Sessions', true],
+      ['Tunggu tiga hari sehingga akaun pulih dengan sendiri', 'Wait three days for the account to recover by itself'],
+      ['Hantar mesej kepada semua kumpulan supaya tidak membalas', 'Message every group asking people not to reply']
     ],
-    explanation: {
-      ms: "Menekan 'Terminate All Other Sessions' dalam tetapan Devices akan menendang keluar semua peranti scammer yang sedang mengintip atau mengawal akaun anda secara serta-merta!",
-      en: "Tapping 'Terminate All Other Sessions' under Devices instantly kicks out any unauthorized scammer sessions logged into your account, stopping the hijack in its tracks!"
-    },
-    keyTip: {
-      ms: "Laluan Kecemasan: Telegram > Settings > Devices > Terminate All Other Sessions & dail NSRC 997.",
-      en: "Emergency Path: Telegram > Settings > Devices > Terminate All Other Sessions & dial NSRC 997."
-    }
-  },
-  {
-    id: 8,
-    category: "deepfake_ai",
-    categoryLabel: {
-      ms: "Ancaman Baru: Deepfake AI",
-      en: "New Threat: Deepfake AI"
-    },
-    slideRef: "Slide 8: Deepfake AI / Suara & Wajah Palsu",
-    scenarioType: "audio_clone_slider",
-    scenarioData: {
-      durationSeconds: 10,
-      source: "Klip video TikTok / Instagram Reels awam"
-    },
-    question: {
-      ms: "Berapa lamakah rakaman audio suara seseorang di media sosial (seperti video TikTok, Reels, atau status suara) yang diperlukan oleh teknologi AI masa kini untuk mengklon suara mereka?",
-      en: "How many seconds of someone's social media voice recording (such as a TikTok, Reel, or voice status) is required by modern AI tools to clone their voice?"
-    },
-    options: [
-      { id: "a", text: { ms: "Sekurang-kurangnya 24 jam rakaman audio studio", en: "At least 24 hours of high-quality studio audio" }, isCorrect: false },
-      { id: "b", text: { ms: "Kira-kira 2 hingga 3 minggu analisis suara", en: "Approximately 2 to 3 weeks of voice sample training" }, isCorrect: false },
-      { id: "c", text: { ms: "Hanya 10 saat sahaja sudah mencukupi!", en: "As little as 10 seconds is already enough!" }, isCorrect: true },
-      { id: "d", text: { ms: "Teknologi AI belum boleh meniru suara manusia", en: "AI technology cannot clone human voices yet" }, isCorrect: false }
+    'Menamatkan semua sesi lain akan mengeluarkan peranti penipu yang sedang mengawal atau mengintip akaun anda serta-merta.',
+    'Terminating all other sessions immediately kicks out any scammer device that is controlling or watching your account.'
+  ),
+
+  make('e8', 'easy', 'voice_clone',
+    'Klon Suara AI', 'AI Voice Cloning',
+    'Berapa lama rakaman suara seseorang di media sosial yang diperlukan oleh teknologi AI masa kini untuk mengklon suaranya?',
+    'How much of a person\'s voice recording on social media does modern AI need to clone their voice?',
+    [
+      ['Sekurang-kurangnya 24 jam rakaman', 'At least 24 hours of recording'],
+      ['Sekurang-kurangnya 1 jam rakaman', 'At least 1 hour of recording'],
+      ['Sekitar 10 saat rakaman', 'About 10 seconds of recording', true],
+      ['Sekitar 10 minit rakaman', 'About 10 minutes of recording']
     ],
-    explanation: {
-      ms: "Mengejutkan tetapi benar! Dengan kemajuan AI terkini, audio pendek selama 10 saat dari video TikTok atau Instagram sudah memadai untuk menjana klon suara tiruan yang amat meyakinkan.",
-      en: "Shocking but real! With modern generative voice cloning, a mere 10-second audio clip scraped from social media is sufficient to clone a loved one's voice convincingly."
-    },
-    keyTip: {
-      ms: "10 Saat / 10 Seconds: Klip audio pendek di media sosial sudah cukup untuk mengklon suara.",
-      en: "10 Seconds: Short social media audio clips are already enough to clone a human voice."
-    }
-  },
-  {
-    id: 9,
-    category: "deepfake_signs",
-    categoryLabel: {
-      ms: "Mengenal Pasti Deepfake",
-      en: "Spotting Deepfake Calls"
-    },
-    slideRef: "Slide 8: Kecemasan Palsu & Tanda Video",
-    scenarioType: "video_call_simulation",
-    scenarioData: {
-      scenarioTitle: "Panggilan Video Cemas daripada Rakan / Anak",
-      redFlags: [
-        "Slight lip lag (pergerakan bibir tidak selaras dengan suara)",
-        "Cerita kecemasan: Kemalangan, ditahan polis, atau dompet hilang",
-        "Meminta pindahan ke akaun bank pihak ketiga yang tidak dikenali"
-      ]
-    },
-    question: {
-      ms: "Anda menerima panggilan video atau suara daripada 'ahli keluarga' dalam keadaan cemas menangis meminta pindahan wang RM1,500 ke nombor akaun bank asing. Apakah 'tanda amaran' (red flag) dan tindakan terbaik anda?",
-      en: "You receive a video or voice call from a 'family member' crying urgently for an RM1,500 transfer to an unfamiliar bank account. What is the key red flag and your best response?"
-    },
-    options: [
-      { id: "a", text: { ms: "Tanda merah: Lip-sync bibir tak seimbang & akaun pihak ketiga. Tindakan: Letak telefon dan dail nombor biasa mereka untuk pengesahan", en: "Red flag: Lip lag & unfamiliar bank account. Action: Hang up and call their usual phone number to verify" }, isCorrect: true },
-      { id: "b", text: { ms: "Pindahkan wang dengan segera kerana tidak sanggup melihat mereka menangis", en: "Transfer immediately because you cannot bear to hear them crying" }, isCorrect: false },
-      { id: "c", text: { ms: "Minta mereka hantar swafoto (selfie) memegang kad pengenalan", en: "Ask them to send a selfie holding their identity card" }, isCorrect: false },
-      { id: "d", text: { ms: "Abaikan sahaja dan sekat nombor telefon anak tersebut selamanya", en: "Ignore and permanently block your child's phone number" }, isCorrect: false }
+    'Alat klon suara AI hanya memerlukan klip pendek daripada video TikTok atau Reels untuk menghasilkan suara tiruan yang meyakinkan.',
+    'AI voice cloning tools only need a short clip from a TikTok or Reel to produce a convincing copy of a voice.'
+  ),
+
+  make('e9', 'easy', 'deepfake_call',
+    'Panggilan Video Palsu', 'Fake Video Call',
+    'Anda menerima panggilan video daripada "ahli keluarga" yang menangis dan meminta RM1,500 dipindahkan ke akaun bank yang anda tidak kenali. Apakah tindakan terbaik?',
+    'You get a video call from a "family member" who is crying and asks for RM1,500 to be sent to a bank account you do not recognise. What is the best action?',
+    [
+      ['Pindahkan segera kerana tidak sanggup mendengar mereka menangis', 'Transfer straight away because you cannot bear to hear them cry'],
+      ['Letak telefon dan hubungi nombor biasa mereka untuk memastikan', 'Hang up and call their usual number to confirm', true],
+      ['Minta mereka menghantar swafoto memegang kad pengenalan', 'Ask them to send a selfie holding their ID card'],
+      ['Sekat nombor itu selama-lamanya tanpa menyemak', 'Block the number permanently without checking']
     ],
-    explanation: {
-      ms: "Tanda amaran video AI: pergerakan bibir sedikit lambat (lip lag) dan kelipan mata janggal. Scammer sentiasa meminta wang dihantar ke akaun keldai (mule account) asing. Sahkan selalu dengan mendail nombor biasa mereka!",
-      en: "Visual AI red flags include subtle lip-sync delays and unnatural facial edges. Scammers will always ask for funds to an unfamiliar mule account. Always verify by ringing their usual phone number directly!"
-    },
-    keyTip: {
-      ms: "Verify any urgent call by ringing their usual number — Sahkan sebarang panggilan cemas dengan mendail nombor asal mereka.",
-      en: "Verify any urgent call by ringing their usual number directly."
-    }
-  },
-  {
-    id: 10,
-    category: "action_plan",
-    categoryLabel: {
-      ms: "Pelan Tindakan Utama",
-      en: "Core Action Plan"
-    },
-    slideRef: "Slide 9: Berhenti, Semak, Lapor",
-    scenarioType: "flowchart_steps",
-    question: {
-      ms: "Apakah 3 formula tindakan utama yang ditekankan sepanjang bengkel SULAM ini untuk melindungi diri daripada sebarang cubaan penipuan dalam talian?",
-      en: "What are the 3 core action steps emphasized throughout this SULAM bootcamp to protect yourself against online scam attempts?"
-    },
-    options: [
-      { id: "a", text: { ms: "1. Percaya, 2. Bayar, 3. Kongsi", en: "1. Believe, 2. Pay, 3. Share" }, isCorrect: false },
-      { id: "b", text: { ms: "1. Berhenti (Stop), 2. Semak (Check), 3. Lapor (Report)", en: "1. Stop (Berhenti), 2. Check (Semak), 3. Report (Lapor)" }, isCorrect: true },
-      { id: "c", text: { ms: "1. Muat Turun, 2. Buka, 3. Terima", en: "1. Download, 2. Open, 3. Accept" }, isCorrect: false },
-      { id: "d", text: { ms: "1. Lari, 2. Sembunyi, 3. Diam", en: "1. Run, 2. Hide, 3. Keep Silent" }, isCorrect: false }
+    'Tanda amaran ialah pergerakan bibir yang tidak seiring dengan suara, cerita kecemasan dan akaun bank asing. Sahkan sentiasa dengan menghubungi nombor sebenar mereka.',
+    'Warning signs are lip movements that do not match the voice, an emergency story and an unfamiliar bank account. Always verify by calling their real number.'
+  ),
+
+  make('e10', 'easy', 'action_plan',
+    'Pelan Tindakan Utama', 'Core Action Plan',
+    'Apakah tiga langkah utama yang diajar dalam program ini untuk melindungi diri daripada penipuan dalam talian?',
+    'What are the three core steps taught in this programme to protect yourself from online scams?',
+    [
+      ['Percaya, Bayar, Kongsi', 'Believe, Pay, Share'],
+      ['Muat Turun, Buka, Terima', 'Download, Open, Accept'],
+      ['Berhenti, Semak, Lapor', 'Stop, Check, Report', true],
+      ['Balas, Sahkan, Hantar', 'Reply, Confirm, Send']
     ],
-    explanation: {
-      ms: "Formula emas: 01 STOP (Berhenti & bertenang sebelum panik), 02 CHECK (Semak nombor telefon & domain .gov.my), 03 REPORT (Lapor segera ke talian 997 jika terjerumus).",
-      en: "The golden formula: 01 STOP (Pause before reacting to urgency), 02 CHECK (Call back via verified number & check domains), 03 REPORT (Dial 997 immediately if scammed)."
-    },
-    keyTip: {
-      ms: "Berhenti, Semak, Lapor — Tiga langkah mudah yang menyelamatkan wang simpanan keluarga anda.",
-      en: "Stop, Check, Report — Three simple steps that save your family's hard-earned savings."
-    }
-  },
-  {
-    id: 11,
-    category: "nsrc_hotline",
-    categoryLabel: {
-      ms: "Talian Kecemasan Scam",
-      en: "National Scam Hotline"
-    },
-    slideRef: "Slide 10 & 11: Ingat Satu Nombor / Remember 997 (NSRC)",
-    scenarioType: "hotline_dialer",
-    scenarioData: {
-      highlightNumber: "997",
-      agency: "National Scam Response Centre (NSRC)",
-      tagline: "Bukan 999 atau 994 — Hubungi 997 Segera!"
-    },
-    question: {
-      ms: "Apakah nombor talian kecemasan Pusat Respons Scam Kebangsaan (NSRC) yang boleh dihubungi serta-merta untuk membekukan transaksi pindahan wang scam sebelum lesap?",
-      en: "What is the emergency hotline number for the National Scam Response Centre (NSRC) that you must dial immediately to freeze fraudulent bank transfers before funds disappear?"
-    },
-    options: [
-      { id: "a", text: { ms: "999 (Kecemasan Polis/Ambulans)", en: "999 (Police/Ambulance)" }, isCorrect: false },
-      { id: "b", text: { ms: "994 (Bomba dan Penyelamat)", en: "994 (Fire & Rescue)" }, isCorrect: false },
-      { id: "c", text: { ms: "997 (National Scam Response Centre - NSRC)", en: "997 (National Scam Response Centre - NSRC)" }, isCorrect: true },
-      { id: "d", text: { ms: "112 (Talian Am Antarabangsa)", en: "112 (International SOS)" }, isCorrect: false }
+    'Berhenti sebelum bertindak melulu, Semak dengan menghubungi nombor sebenar, dan Lapor segera jika anda sudah ditipu.',
+    'Stop before acting rashly, Check by contacting the real number, and Report quickly if you have already been scammed.'
+  ),
+
+  make('e11', 'easy', 'nsrc_hotline',
+    'Talian Kecemasan Scam', 'Scam Hotline',
+    'Apakah nombor talian National Scam Response Centre (NSRC) yang perlu dihubungi segera jika wang telah dipindahkan kepada penipu?',
+    'What is the number of the National Scam Response Centre (NSRC) that you should call immediately if money has been sent to a scammer?',
+    [
+      ['999', null],
+      ['994', null],
+      ['997', null, true],
+      ['112', null]
     ],
-    explanation: {
-      ms: "Tepat sekali! Ingat nombor 997! NSRC adalah pusat operasi bersepadu Bank Negara, Polis (PDRM), MCMC, dan bank-bank komersial. Bertindak pantas mendail 997 dalam beberapa jam pertama boleh membantu membekukan akaun keldai penerima!",
-      en: "Spot on! Remember 997! The NSRC coordinates Bank Negara Malaysia, PDRM, MCMC, and financial institutions to intercept and freeze stolen transfers before the syndicate withdraws the money."
-    },
-    keyTip: {
-      ms: "INGAT 997: Bukan 999 atau 994 — Hubungi 997 serta-merta sekiranya wang telah dipindahkan!",
-      en: "REMEMBER 997: Not 999 or 994 — Dial 997 immediately if money has been transferred!"
-    }
-  },
-  {
-    id: 12,
-    category: "evidence_action",
-    categoryLabel: {
-      ms: "Langkah Susulan & Bukti",
-      en: "Follow-up & Evidence"
-    },
-    slideRef: "Slide 10: 1. Hubungi 997, 2. Simpan Bukti, 3. Laporan Polis",
-    scenarioType: "checklist_mockup",
-    question: {
-      ms: "Selepas mendail talian 997, apakah 2 langkah kritikal seterusnya yang mesti dilakukan oleh mangsa penipuan?",
-      en: "After dialing the 997 hotline, what are the next 2 critical steps every scam victim must take?"
-    },
-    options: [
-      { id: "a", text: { ms: "Simpan bukti (tangkapan layar chat, nombor telefon & resit bank) dan buat laporan polis di balai berhampiran", en: "Save evidence (screenshot chats, numbers & bank slips) and file a police report at the nearest police station" }, isCorrect: true },
-      { id: "b", text: { ms: "Format telefon pintar kepada tetapan kilang dan buang kad SIM", en: "Factory reset the smartphone and discard the SIM card" }, isCorrect: false },
-      { id: "c", text: { ms: "Tunggu 6 bulan sebelum memberitahu ahli keluarga", en: "Wait 6 months before telling any family member" }, isCorrect: false },
-      { id: "d", text: { ms: "Balas mesej scammer dengan memarahi mereka di media sosial", en: "Reply to the scammer angrily on social media" }, isCorrect: false }
+    'Nombor NSRC ialah 997. NSRC bekerjasama dengan bank dan polis untuk membekukan akaun penerima sebelum wang dikeluarkan, jadi bertindak cepat meningkatkan peluang wang diselamatkan.',
+    'The NSRC number is 997. The NSRC works with banks and the police to freeze the recipient account before the money is withdrawn, so acting fast improves the chance of saving your money.'
+  ),
+
+  make('e12', 'easy', 'evidence_action',
+    'Bukti & Laporan', 'Evidence & Report',
+    'Selepas menghubungi NSRC, apakah dua langkah penting yang seterusnya bagi mangsa penipuan?',
+    'After contacting the NSRC, what are the next two important steps for a scam victim?',
+    [
+      ['Simpan bukti dan resit, kemudian buat laporan polis', 'Save evidence and receipts, then file a police report', true],
+      ['Set semula telefon ke tetapan kilang dan buang kad SIM lama', 'Factory reset the phone and throw away the old SIM card'],
+      ['Tunggu enam bulan sebelum memberitahu sesiapa dalam keluarga', 'Wait six months before telling anyone in the family'],
+      ['Balas penipu di media sosial dan marahi mereka secara terbuka', 'Reply to the scammer on social media and scold them publicly']
     ],
-    explanation: {
-      ms: "Tiga langkah lengkap: 1. Hubungi 997 Segera (bekukan transaksi), 2. Simpan Bukti (screenshot perbualan, slip transaksi, nombor akaun scammer), 3. Laporan Polis rasmi di balai polis terdekat untuk tindakan undang-undang.",
-      en: "The full three-step response: 1. Call 997 immediately (freeze funds), 2. Save Evidence (screenshots of messages, transaction receipts, scammer accounts), 3. File a formal Police Report at the nearest balai polis."
-    },
-    keyTip: {
-      ms: "Simpan kad poket 'Stop, Check, Report' di dalam dompet anda sebagai rujukan pantas seisi keluarga!",
-      en: "Keep the 'Stop, Check, Report' pocket card in your wallet as a handy family reference!"
-    }
-  },
-  // ===== KBAT (Kemahiran Berfikir Aras Tinggi): analyse, evaluate, prioritise =====
-  {
-    id: 13,
-    category: "kbat_voice_clone",
-    kbat: true,
-    categoryLabel: { ms: "KBAT: Suara Cucu Palsu", en: "KBAT: Fake Grandchild Voice" },
-    slideRef: "Slide 8: Deepfake AI / Suara & Wajah Palsu",
-    question: {
-      ms: "Telefon anda berbunyi. Suara seperti cucu anda menangis: \"Nenek, saya kemalangan! Tolong pindahkan RM2,000 sekarang. Jangan beritahu ibu bapa.\" Suaranya sebijik cucu anda. Apakah tindakan PALING selamat?",
-      en: "Your phone rings. A voice like your grandchild's is crying: \"Grandma, I had an accident! Please transfer RM2,000 now. Don't tell my parents.\" It sounds exactly like them. What is the SAFEST action?"
-    },
-    options: [
-      { id: "a", text: { ms: "Pindahkan wang dahulu kerana suaranya betul-betul sama", en: "Transfer first, because the voice is an exact match" }, isCorrect: false },
-      { id: "b", text: { ms: "Letak telefon, kemudian telefon cucu atau ibu bapanya guna nombor yang anda sedia ada", en: "Hang up, then call the grandchild or parents on a number you already have" }, isCorrect: true },
-      { id: "c", text: { ms: "Minta pemanggil hantar gambar kemalangan melalui WhatsApp", en: "Ask the caller to send a photo of the accident on WhatsApp" }, isCorrect: false },
-      { id: "d", text: { ms: "Tunggu pemanggil telefon semula dan tanya nama penuhnya", en: "Wait for the caller to ring back and ask for their full name" }, isCorrect: false }
+    'Tangkapan skrin sembang, nombor penipu dan resit bank ialah bukti penting. Laporan polis rasmi diperlukan supaya siasatan boleh dijalankan.',
+    'Chat screenshots, the scammer\'s numbers and bank receipts are key evidence. An official police report is needed so an investigation can start.'
+  ),
+
+  make('e13', 'easy', 'deepfake_def',
+    'Apa Itu Deepfake', 'What Is a Deepfake',
+    'Apakah yang dimaksudkan dengan "deepfake"?',
+    'What is meant by "deepfake"?',
+    [
+      ['Perisian yang menyalin kata laluan daripada pelayar web', 'Software that copies passwords from a web browser'],
+      ['Media palsu janaan AI yang meniru wajah atau suara orang sebenar', 'AI-made fake media that copies a real face or voice', true],
+      ['Teknik menyunting gambar dengan mengubah cahaya dan warna', 'A technique of editing photos by changing light and colour'],
+      ['Kaedah memampatkan video supaya saiz fail lebih kecil', 'A method of compressing video to make the file smaller']
     ],
-    explanation: {
-      ms: "AI boleh meniru suara daripada rakaman pendek di media sosial, jadi suara yang sama BUKAN bukti. Tanda amaran sebenar ialah tangisan, desakan wang dan arahan 'jangan beritahu sesiapa'. Gambar dan nama boleh dipalsukan juga. Cara paling pasti ialah menyemak dengan nombor yang anda memang kenal.",
-      en: "AI can copy a voice from a short social media clip, so a matching voice is NOT proof. The real red flags are the crying, the demand for money and 'don't tell anyone'. Photos and names can be faked too. The surest check is calling a number you already know."
-    },
-    keyTip: {
-      ms: "Suara sama tidak bermakna orang sama. Letak telefon dan semak dengan nombor yang anda kenal.",
-      en: "A matching voice is not proof. Hang up and check on a number you already know."
-    }
-  },
-  {
-    id: 14,
-    category: "kbat_domain",
-    kbat: true,
-    categoryLabel: { ms: "KBAT: Baca Pautan dengan Teliti", en: "KBAT: Read the Link Carefully" },
-    slideRef: "Slide 5: Semak Pautan / Check Links First",
-    question: {
-      ms: "Seorang jiran berkata: \"Pautan ini selamat, ada gov.my.\" Pautannya: hasil.gov.my.semak-bantuan.top/str. Adakah dia betul?",
-      en: "A neighbour says: \"This link is safe, it has gov.my in it.\" The link is: hasil.gov.my.semak-bantuan.top/str. Is she right?"
-    },
-    options: [
-      { id: "a", text: { ms: "Betul, kerana ada perkataan gov.my di dalamnya", en: "Yes, because gov.my appears in it" }, isCorrect: false },
-      { id: "b", text: { ms: "Betul, kerana bermula dengan 'hasil' iaitu nama agensi kerajaan", en: "Yes, because it starts with 'hasil', a government agency name" }, isCorrect: false },
-      { id: "c", text: { ms: "Salah. Nama laman sebenar ialah bahagian hujung sebelum '/', iaitu semak-bantuan.top", en: "No. The real site is the part just before the '/', which is semak-bantuan.top" }, isCorrect: true },
-      { id: "d", text: { ms: "Salah, kerana pautan tidak boleh ada perkataan 'str'", en: "No, because a link cannot contain the word 'str'" }, isCorrect: false }
+    'Deepfake ialah media sintetik janaan kecerdasan buatan yang sukar dibezakan daripada yang asli oleh mata dan telinga kasar, lalu digunakan penipu untuk menyamar.',
+    'A deepfake is AI-generated synthetic media that is hard to tell from the real thing by eye and ear, which scammers use to impersonate people.'
+  ),
+
+  make('e14', 'easy', 'deepfake_visual',
+    'Kecacatan Visual', 'Visual Flaws',
+    'Antara berikut, manakah tanda visual yang boleh membantu mengesan video deepfake?',
+    'Which of these is a visual sign that can help you spot a deepfake video?',
+    [
+      ['Video dirakam menggunakan kamera telefon pintar', 'The video was recorded with a smartphone camera'],
+      ['Video mengandungi muzik latar sepanjang rakaman', 'The video has background music throughout'],
+      ['Jari atau anggota badan kelihatan tidak semula jadi', 'Fingers or body parts look unnatural', true],
+      ['Video dimuat naik pada waktu malam hari', 'The video was uploaded late at night']
     ],
-    explanation: {
-      ms: "Pautan dibaca dari kanan ke kiri sehingga tanda '/' pertama. Di sini laman sebenar ialah semak-bantuan.top. Perkataan 'hasil.gov.my' hanyalah hiasan yang sengaja diletakkan untuk mengelirukan. Laman rasmi berakhir dengan .gov.my sebelum '/'.",
-      en: "Read the link from the right back to the first '/'. Here the real site is semak-bantuan.top. 'hasil.gov.my' is just decoration added to confuse you. An official site ends in .gov.my right before the '/'."
-    },
-    keyTip: {
-      ms: "Lihat hujung nama laman sebelum '/'. Hanya itu yang menentukan siapa pemiliknya.",
-      en: "Look at the end of the site name just before the '/'. That alone shows who owns it."
-    }
-  },
-  {
-    id: 15,
-    category: "kbat_priority",
-    kbat: true,
-    categoryLabel: { ms: "KBAT: Susun Langkah Kecemasan", en: "KBAT: Order the Emergency Steps" },
-    slideRef: "Slide 9 & 10: Berhenti, Semak, Lapor",
-    question: {
-      ms: "Sepuluh minit lalu Pak Cik Rahman memindahkan RM5,000 kepada \"pegawai polis\" palsu. Dia baru sedar ia penipuan. Manakah urutan tindakan yang PALING betul?",
-      en: "Ten minutes ago Uncle Rahman transferred RM5,000 to a fake \"police officer\". He has just realised it is a scam. Which order of actions is BEST?"
-    },
-    options: [
-      { id: "a", text: { ms: "Padam semua mesej, kemudian tunggu esok pagi untuk lapor", en: "Delete all messages, then wait until tomorrow morning to report" }, isCorrect: false },
-      { id: "b", text: { ms: "Dail 997 serta-merta, simpan tangkapan skrin dan resit, kemudian buat laporan polis", en: "Call 997 immediately, save screenshots and the receipt, then file a police report" }, isCorrect: true },
-      { id: "c", text: { ms: "Set semula telefon dahulu, kemudian baru dail 997", en: "Factory reset the phone first, then call 997" }, isCorrect: false },
-      { id: "d", text: { ms: "Telefon semula si penipu dan minta wang dikembalikan", en: "Call the scammer back and ask for the money to be returned" }, isCorrect: false }
+    'Deepfake sering gagal pada butiran seperti jari, gigi, tepi muka, posisi badan, dan gambar yang kabur atau tidak logik. Perhatikan butiran ini sebelum percaya.',
+    'Deepfakes often fail on details such as fingers, teeth, face edges, body position, and blurry or illogical images. Look at these details before you believe a video.'
+  ),
+
+  make('e15', 'easy', 'gan',
+    'Cara Deepfake Berfungsi', 'How Deepfakes Work',
+    'Prinsip asas deepfake ialah Generative Adversarial Network (GAN). Bagaimanakah ia berfungsi?',
+    'The basic principle behind deepfakes is the Generative Adversarial Network (GAN). How does it work?',
+    [
+      ['Seorang pengendali melukis semula setiap bingkai video secara manual', 'An operator redraws every single video frame by hand'],
+      ['Satu AI menjana gambar palsu, satu lagi mencari kelemahannya', 'One AI makes fake images, another hunts for flaws', true],
+      ['Gambar asal disalin terus ke dalam video tanpa sebarang ubah suai', 'The original photo is copied straight into the video unchanged'],
+      ['Pengguna memilih satu wajah daripada pangkalan data awam tanpa AI', 'The user picks a face from a public database without any AI']
     ],
-    explanation: {
-      ms: "Masa amat penting kerana akaun penipu boleh dibekukan sebelum wang dikeluarkan, jadi 997 mesti dahulu. Bukti seperti mesej dan resit diperlukan oleh polis, jadi jangan padam atau set semula telefon. Menghubungi penipu hanya membuang masa dan boleh mengundang tipu helah baru.",
-      en: "Time matters because the scammer's account can be frozen before the money is withdrawn, so 997 comes first. Police need evidence such as messages and receipts, so never delete them or reset the phone. Calling the scammer only wastes time and invites a new trick."
-    },
-    keyTip: {
-      ms: "Urutan: 997 dahulu, simpan bukti, kemudian laporan polis.",
-      en: "Order: 997 first, save evidence, then a police report."
-    }
-  },
-  {
-    id: 16,
-    category: "kbat_apk_evaluate",
-    kbat: true,
-    categoryLabel: { ms: "KBAT: Nilai Kata-kata Jiran", en: "KBAT: Judge a Neighbour's Claim" },
-    slideRef: "Slide 4: Bungkusan Palsu / Fake Parcel APK",
-    question: {
-      ms: "Mak Cik Siti memasang fail PosLaju.apk daripada WhatsApp. Dia berkata: \"Saya tak isi apa-apa maklumat, jadi selamat.\" Apakah penilaian yang betul?",
-      en: "Aunty Siti installed a PosLaju.apk file from WhatsApp. She says: \"I didn't type any details, so I'm safe.\" What is the correct judgement?"
-    },
-    options: [
-      { id: "a", text: { ms: "Selamat, kerana dia tidak mengisi sebarang borang", en: "Safe, because she did not fill in any form" }, isCorrect: false },
-      { id: "b", text: { ms: "Selamat selagi aplikasi itu tidak dibuka lagi", en: "Safe as long as the app has not been opened yet" }, isCorrect: false },
-      { id: "c", text: { ms: "Tidak selamat. Aplikasi itu boleh membaca SMS dan OTP secara senyap, jadi nyahpasang dan hubungi bank atau 997", en: "Not safe. The app can silently read SMS and OTPs, so uninstall it and contact the bank or 997" }, isCorrect: true },
-      { id: "d", text: { ms: "Tidak selamat, tetapi hanya jika telefonnya lambat", en: "Not safe, but only if the phone becomes slow" }, isCorrect: false }
+    'Dalam GAN, satu AI terus menjana gambar palsu dan satu lagi terus mencari kelemahannya. Pusingan berulang ini menjadikan gambar palsu semakin meyakinkan.',
+    'In a GAN, one AI keeps generating fake images while another keeps finding their flaws. This repeated contest makes the fakes more and more convincing.'
+  ),
+
+  make('e16', 'easy', 'parcel_action',
+    'Mesej Bungkusan', 'Parcel Message',
+    'Anda menerima mesej daripada nombor tidak dikenali tentang bungkusan tertangguh, bersama pautan untuk "semak status". Apakah tindakan terbaik?',
+    'You receive a message from an unknown number about a delayed parcel, with a link to "check the status". What is the best action?',
+    [
+      ['Tekan pautan untuk melihat sama ada ia nampak sah', 'Tap the link to see whether the page looks genuine'],
+      ['Padam mesej dan sekat pengirim tanpa menekan pautan', 'Delete the message and block the sender', true],
+      ['Balas mesej untuk bertanya sama ada ia benar', 'Reply to the sender to ask whether it is real'],
+      ['Hantar pautan kepada keluarga supaya mereka semak', 'Forward the link to family so they can check it']
     ],
-    explanation: {
-      ms: "Perisian pencuri tidak perlu anda mengisi apa-apa. Selepas dipasang, ia boleh meminta kebenaran membaca SMS dan memintas kod OTP bank di latar belakang. Langkah segera: nyahpasang, tukar kata laluan bank dari peranti lain, dan hubungi bank atau 997.",
-      en: "Spyware does not need you to type anything. Once installed it can ask for permission to read SMS and intercept bank OTPs in the background. Act now: uninstall it, change bank passwords from another device, and contact the bank or 997."
-    },
-    keyTip: {
-      ms: "Memasang fail .apk sahaja sudah berbahaya. Jangan tunggu sehingga ada kerugian.",
-      en: "Installing an .apk alone is already dangerous. Don't wait for a loss to act."
-    }
-  },
-  {
-    id: 17,
-    category: "kbat_verify",
-    kbat: true,
-    categoryLabel: { ms: "KBAT: Cara Semak yang Betul", en: "KBAT: The Right Way to Verify" },
-    slideRef: "Slide 9: Berhenti, Semak, Lapor",
-    question: {
-      ms: "Anda menerima SMS \"bank\": \"Akaun anda akan disekat. Hubungi 03-xxxx xxxx atau klik pautan.\" Antara cara semak ini, yang manakah betul?",
-      en: "You receive a \"bank\" SMS: \"Your account will be blocked. Call 03-xxxx xxxx or tap the link.\" Which way of checking is correct?"
-    },
-    options: [
-      { id: "a", text: { ms: "Dail nombor yang tertera dalam SMS untuk bertanya", en: "Call the number shown in the SMS to ask" }, isCorrect: false },
-      { id: "b", text: { ms: "Klik pautan untuk melihat sama ada laman itu nampak seperti bank", en: "Tap the link to see if the page looks like the bank" }, isCorrect: false },
-      { id: "c", text: { ms: "Balas SMS dan minta mereka sahkan nama penuh anda", en: "Reply to the SMS and ask them to confirm your full name" }, isCorrect: false },
-      { id: "d", text: { ms: "Abaikan SMS, buka aplikasi bank sendiri atau dail nombor di belakang kad bank anda", en: "Ignore the SMS, open your own bank app or call the number on the back of your bank card" }, isCorrect: true }
+    'Jangan tekan, jangan balas. Memadam dan menyekat ialah cara paling selamat kerana pautan itu mungkin membawa ke laman palsu atau memasang perisian berniat jahat.',
+    'Do not tap and do not reply. Deleting and blocking is safest because the link may lead to a fake site or install malicious software.'
+  ),
+
+  make('e17', 'easy', 'whatsapp_2fa',
+    'WhatsApp 2FA', 'WhatsApp 2FA',
+    'Apakah fungsi pengesahan dua langkah (2FA) pada WhatsApp?',
+    'What does two-step verification (2FA) do on WhatsApp?',
+    [
+      ['Menghalang orang lain mengambil tangkapan skrin sembang anda', 'Stops other people from taking screenshots of your chats'],
+      ['Memadam mesej anda secara automatik selepas dua hari', 'Automatically deletes your messages after two days'],
+      ['Meminta PIN 6 digit apabila WhatsApp didaftar pada telefon lain', 'Asks for a 6-digit PIN when set up on another phone', true],
+      ['Menyembunyikan status dalam talian anda daripada semua orang', 'Hides your online status from everyone you know']
     ],
-    explanation: {
-      ms: "Nombor dan pautan dalam mesej penipu membawa anda terus kepada penipu. Laman palsu boleh dibuat nampak sama dengan bank. Sumber yang boleh dipercayai ialah yang anda cari sendiri: aplikasi rasmi atau nombor di belakang kad.",
-      en: "The number and link in a scam message lead straight to the scammer, and fake pages can look identical to a bank. A trusted source is one you find yourself: the official app or the number on your card."
-    },
-    keyTip: {
-      ms: "Semak melalui saluran yang anda cari sendiri, bukan yang mesej beri.",
-      en: "Verify through a channel you find yourself, not the one the message gives you."
-    }
-  },
-  {
-    id: 18,
-    category: "kbat_pattern",
-    kbat: true,
-    categoryLabel: { ms: "KBAT: Cari Corak Penipuan", en: "KBAT: Spot the Scam Pattern" },
-    slideRef: "Slide 3, 4 & 6: Panggilan Palsu, APK, STR Palsu",
-    question: {
-      ms: "Panggilan \"polis\" (beri masa 10 minit), mesej bungkusan (bayar hari ini) dan iklan STR (tutup dalam 1 jam). Apakah satu perkara yang SAMA pada ketiga-tiga penipuan ini, dan kenapa penipu menggunakannya?",
-      en: "A \"police\" call (10 minutes to act), a parcel message (pay today) and an STR ad (closes in 1 hour). What ONE thing do all three share, and why do scammers use it?"
-    },
-    options: [
-      { id: "a", text: { ms: "Semuanya menggunakan bahasa Inggeris supaya nampak profesional", en: "All use English so they look professional" }, isCorrect: false },
-      { id: "b", text: { ms: "Semuanya meminta wang yang sangat banyak pada mulanya", en: "All ask for a very large amount of money at first" }, isCorrect: false },
-      { id: "c", text: { ms: "Semuanya mencipta tekanan masa supaya anda tidak sempat berfikir atau menyemak", en: "All create time pressure so you have no time to think or check" }, isCorrect: true },
-      { id: "d", text: { ms: "Semuanya datang daripada nombor luar negara sahaja", en: "All come only from overseas numbers" }, isCorrect: false }
+    'Dengan 2FA, penjenayah yang berjaya mendapatkan kod SMS anda masih tidak dapat mengambil alih akaun WhatsApp anda tanpa PIN 6 digit itu. Jangan kongsi PIN dengan sesiapa.',
+    'With 2FA, a criminal who obtains your SMS code still cannot take over your WhatsApp account without that 6-digit PIN. Never share the PIN with anyone.'
+  ),
+
+  make('e18', 'easy', 'bank_link',
+    'Pautan Bank', 'Bank Link',
+    'Manakah antara pautan berikut ialah laman log masuk Maybank yang sah?',
+    'Which of these links is the genuine Maybank login site?',
+    [
+      ['https://maybank2u-secure.vercel.app', null],
+      ['https://www.maybank2u.com.my', null, true],
+      ['https://maybank-update.online/login', null],
+      ['https://maybank2u-verify.top/login', null]
     ],
-    explanation: {
-      ms: "Desakan masa dan rasa takut membuat otak bertindak pantas tanpa menyemak. Itulah sebabnya langkah pertama ialah BERHENTI. Apabila anda berhenti, anda ada masa untuk SEMAK dan LAPOR.",
-      en: "Time pressure and fear make people act fast without checking. That is why the first step is STOP. Once you stop, you have time to CHECK and REPORT."
-    },
-    keyTip: {
-      ms: "Jika ada desakan, itu tanda amaran. Berhenti dahulu.",
-      en: "Pressure to hurry is the warning sign. Stop first."
-    }
-  }
+    'Laman bank di Malaysia berakhir dengan .com.my selepas nama bank. Tambahan seperti -secure, -verify atau -update pada nama laman ialah helah penipu.',
+    'Malaysian bank sites end with .com.my right after the bank name. Add-ons such as -secure, -verify or -update in the site name are scammer tricks.'
+  ),
+
+  make('e19', 'easy', 'urgency',
+    'Taktik Desakan', 'Pressure Tactics',
+    'Mengapakah penipu sering mendesak anda bertindak dalam masa singkat, seperti "bayar hari ini" atau "tutup dalam 1 jam"?',
+    'Why do scammers often rush you to act quickly, with lines like "pay today" or "closes in 1 hour"?',
+    [
+      ['Supaya anda panik dan tidak sempat berfikir atau menyemak', 'So you panic and have no time to think or check', true],
+      ['Kerana sistem mereka hanya beroperasi untuk tempoh yang singkat', 'Because their system only runs for a short time'],
+      ['Untuk memberi anda peluang mendapat diskaun yang sebenar', 'To give you a chance at a genuine discount'],
+      ['Kerana undang-undang mewajibkan semua bayaran dibuat segera', 'Because the law requires every payment to be made immediately']
+    ],
+    'Tekanan masa dan rasa takut membuatkan orang bertindak tanpa berfikir. Apabila anda berhenti seketika, anda ada masa untuk menyemak.',
+    'Time pressure and fear make people act without thinking. When you pause for a moment, you have time to check.'
+  ),
+
+  make('e20', 'easy', 'verify_channel',
+    'Cara Menyemak', 'How to Verify',
+    'Anda menerima SMS "bank" yang berkata akaun anda akan disekat dan menyuruh anda menghubungi nombor dalam SMS itu. Bagaimanakah cara menyemak yang betul?',
+    'You receive a "bank" SMS saying your account will be blocked and telling you to call the number in the SMS. What is the correct way to check?',
+    [
+      ['Dail nombor yang tertera dalam SMS untuk bertanya', 'Call the number shown in the SMS to ask'],
+      ['Tekan pautan untuk melihat sama ada laman itu seperti bank', 'Tap the link to see if the page looks like the bank'],
+      ['Balas SMS dan minta mereka sahkan nama penuh anda', 'Reply to the SMS and ask them to confirm your full name'],
+      ['Abaikan SMS, hubungi bank melalui nombor di belakang kad anda', 'Ignore the SMS and call the number on your bank card', true]
+    ],
+    'Nombor dan pautan dalam mesej penipu membawa anda terus kepada penipu. Sumber yang boleh dipercayai ialah yang anda cari sendiri, seperti nombor di belakang kad.',
+    'The number and link in a scam message lead straight to the scammer. A trustworthy source is one you find yourself, such as the number on the back of your card.'
+  )
 ];
+
+/* ====================== HARD (beyond the slides) ====================== */
+const hard = [
+  make('h1', 'hard', 'domain_trick',
+    'Baca Pautan dengan Teliti', 'Read the Link Carefully',
+    'Seorang jiran berkata: "Pautan ini selamat sebab ada gov.my." Pautannya ialah hasil.gov.my.semak-bantuan.top/str. Adakah dia betul?',
+    'A neighbour says: "This link is safe because it has gov.my in it." The link is hasil.gov.my.semak-bantuan.top/str. Is she right?',
+    [
+      ['Betul, kerana perkataan gov.my terdapat dalam pautan itu', 'Yes, because gov.my appears in the link'],
+      ['Betul, kerana pautan bermula dengan nama agensi kerajaan, iaitu hasil', 'Yes, because the link starts with a government agency name, hasil'],
+      ['Salah, kerana laman sebenar ialah semak-bantuan.top sebelum tanda /', 'No, because the real site is semak-bantuan.top before the /', true],
+      ['Salah, kerana pautan tidak dibenarkan mengandungi perkataan str', 'No, because a link is not allowed to contain the word str']
+    ],
+    'Laman sebenar ialah nama di hujung bahagian sebelum tanda / yang pertama, iaitu semak-bantuan.top. Perkataan hasil.gov.my hanyalah hiasan untuk mengelirukan anda.',
+    'The real site is the name at the end of the part before the first /, which is semak-bantuan.top. The words hasil.gov.my are only decoration to confuse you.'
+  ),
+
+  make('h2', 'hard', 'family_codeword',
+    'Lindungi Keluarga daripada Klon Suara', 'Protect Family from Voice Clones',
+    'Anda bimbang suara ahli keluarga anda boleh diklon daripada video di media sosial. Langkah pencegahan manakah paling berkesan untuk keluarga anda?',
+    'You worry that your relatives\' voices could be cloned from social media videos. Which precaution works best for your family?',
+    [
+      ['Percaya panggilan jika pemanggil tahu nama penuh dan alamat anda', 'Trust the call if the caller knows your full name and address'],
+      ['Minta pemanggil menghantar rakaman suara baharu melalui WhatsApp', 'Ask the caller to send a fresh voice note on WhatsApp'],
+      ['Muat naik hanya video pendek kerana klip panjang sahaja boleh diklon', 'Only post short videos because only long clips can be cloned'],
+      ['Tetapkan satu perkataan rahsia keluarga dan minta ia dalam panggilan cemas', 'Agree a family secret word and ask for it in an emergency call', true]
+    ],
+    'Penjenayah boleh meniru suara dan mencari nama serta butiran peribadi anda dalam talian, jadi semua itu bukan bukti. Perkataan rahsia yang hanya keluarga tahu tidak boleh didapati daripada media sosial.',
+    'Criminals can copy a voice and find your name and personal details online, so none of that is proof. A secret word only the family knows cannot be found on social media.'
+  ),
+
+  make('h3', 'hard', 'semak_mule',
+    'Beli-Belah Dalam Talian', 'Online Buying',
+    'Anda mahu membeli telefon terpakai di Facebook dan penjual meminta bayaran penuh ke akaun bank terlebih dahulu. Apakah cara semakan paling berkesan sebelum membayar?',
+    'You want to buy a second-hand phone on Facebook and the seller asks for full payment to a bank account first. What is the most effective check before paying?',
+    [
+      ['Lihat jumlah like dan komen positif pada profil penjual', 'Look at the number of likes and positive comments on the seller\'s profile'],
+      ['Minta penjual menghantar gambar kad pengenalannya', 'Ask the seller to send a photo of their ID card'],
+      ['Semak akaun dan telefon penjual pada portal Semak Mule PDRM', 'Check the seller\'s account and phone on the PDRM Semak Mule portal', true],
+      ['Bayar deposit kecil dahulu untuk menguji sama ada ia sah', 'Pay a small deposit first to test whether it is genuine']
+    ],
+    'Gambar kad pengenalan, ulasan dan akaun yang nampak aktif mudah dipalsukan atau dibeli. Portal Semak Mule PDRM menunjukkan sama ada nombor akaun atau telefon pernah dilaporkan dalam kes penipuan. Ketiadaan rekod bukan jaminan, tetapi kehadiran rekod ialah amaran jelas.',
+    'ID photos, reviews and active-looking accounts are easy to fake or buy. The PDRM Semak Mule portal shows whether an account or phone number has been reported in scam cases. No record is not a guarantee, but a record is a clear warning.'
+  ),
+
+  make('h4', 'hard', 'investment_deepfake',
+    'Pelaburan & Deepfake', 'Investment & Deepfake',
+    'Anda menonton video seorang tokoh korporat terkenal mengesyorkan pelaburan "untung 5% seminggu, dijamin". Wajah dan suaranya nampak sama. Apakah penilaian yang paling tepat?',
+    'You watch a video of a famous business figure recommending an investment that pays "5% a week, guaranteed". The face and voice look identical. What is the most accurate assessment?',
+    [
+      ['Sah, kerana wajah dan suara yang sama tidak mungkin dipalsukan oleh sesiapa', 'Genuine, because an identical face and voice cannot be faked by anyone'],
+      ['Sah, jika video itu mempunyai banyak tontonan dan komen yang positif', 'Genuine, if the video has many views and lots of positive comments'],
+      ['Tidak boleh dipercayai; untung dijamin ialah amaran dan video boleh dipalsukan', 'Not trustworthy; guaranteed profit is a red flag and videos can be faked', true],
+      ['Selamat, selagi anda hanya melabur jumlah yang kecil pada permulaan', 'Safe, as long as you only invest a small amount at the very start']
+    ],
+    'Tiada pelaburan sah yang menjamin keuntungan tinggi. AI boleh meniru wajah dan suara tokoh terkenal untuk menyokong pelaburan palsu. Semak syarikat itu pada senarai amaran pengawal selia seperti Suruhanjaya Sekuriti dan Bank Negara.',
+    'No legitimate investment guarantees high returns. AI can copy a famous person\'s face and voice to endorse fake schemes. Check the company against regulators\' alert lists, such as those of the Securities Commission and Bank Negara.'
+  ),
+
+  make('h5', 'hard', 'love_scam',
+    'Penipuan Cinta', 'Romance Scam',
+    'Seorang "jurutera di luar negara" yang anda kenali dua bulan dalam talian tidak pernah mahu berbual video. Dia kini meminta RM3,000 untuk "tiket pulang" dan berjanji akan membayarnya semula. Apakah tindakan terbaik?',
+    'An "engineer overseas" you have known online for two months never agrees to a video chat. He now asks for RM3,000 for a "ticket home" and promises to pay you back. What is the best action?',
+    [
+      ['Hantar sebahagian wang dahulu sebagai tanda kepercayaan', 'Send part of the money first as a sign of your trust in him'],
+      ['Minta dia menghantar gambar baharu untuk membuktikan identitinya', 'Ask him to send a new photo to prove his identity'],
+      ['Pinjamkan wang jika dia menghantar surat perjanjian secara digital', 'Lend the money if he sends a digital agreement letter'],
+      ['Jangan hantar wang dan bincang dengan keluarga atau rakan yang dipercayai', 'Send nothing and talk it over with someone you trust', true]
+    ],
+    'Orang yang sentiasa mengelak video tetapi meminta wang ialah corak penipuan cinta. Gambar dan dokumen mudah dipalsukan. Berbincang dengan orang yang dipercayai membantu anda berfikir tanpa tekanan emosi.',
+    'Someone who always avoids video but asks for money fits the romance-scam pattern. Photos and documents are easy to fake. Talking to someone you trust helps you think without emotional pressure.'
+  ),
+
+  make('h6', 'hard', 'task_scam',
+    'Tawaran Kerja Sambilan', 'Part-time Job Offer',
+    'Anda diberi kerja sambilan menyukai video dan dibayar RM10 setiap tugasan. Dua tugasan pertama dibayar sebenar. Kemudian "penyelia" berkata anda perlu mendeposit RM500 untuk membuka tugasan bonus yang akan dipulangkan bersama komisen. Apakah yang sedang berlaku?',
+    'You are offered a part-time job liking videos at RM10 per task. The first two tasks are really paid. Then a "supervisor" says you must deposit RM500 to unlock bonus tasks, refunded with commission. What is going on?',
+    [
+      ['Prosedur biasa syarikat yang meminta jaminan daripada pekerja baharu', 'A normal company procedure that asks new staff for a guarantee'],
+      ['Peluang yang sah kerana dua bayaran pertama sudah diterima', 'A genuine opportunity because the first two payments were received'],
+      ['Penipuan tugasan; bayaran awal ialah umpan supaya anda mendeposit wang', 'A task scam; the early payments are bait so you will deposit money', true],
+      ['Kesilapan sistem yang selesai selepas anda mendeposit sekali', 'A system error that is fixed once you deposit one time']
+    ],
+    'Bayaran kecil di awal membina kepercayaan. Apabila jumlah deposit sudah besar, wang anda tidak akan dipulangkan. Pekerjaan sebenar tidak meminta pekerja membayar untuk bekerja.',
+    'Small early payments build trust. Once the deposit is large, your money is never returned. A real job does not ask the worker to pay in order to work.'
+  ),
+
+  make('h7', 'hard', 'qr_sticker',
+    'Kod QR', 'QR Code',
+    'Di sebuah kedai, anda mengimbas kod QR pada pelekat di meja untuk melihat menu. Laman yang terbuka meminta anda memasang aplikasi dan memasukkan log masuk bank. Apakah penilaian yang betul?',
+    'At a cafe you scan the QR sticker on the table to see the menu. The page that opens asks you to install an app and enter your bank login. What is the correct assessment?',
+    [
+      ['Normal kerana kebanyakan kedai kini memerlukan aplikasi untuk menu', 'Normal because most cafes now need an app for the menu'],
+      ['Mencurigakan; QR boleh ditampal palsu, jadi berhenti dan tanya kakitangan', 'Suspicious; QR stickers can be faked, so ask the staff', true],
+      ['Selamat kerana kod QR tidak mampu membawa sebarang ancaman', 'Safe because a QR code cannot carry any threat'],
+      ['Selamat selagi laman itu memaparkan logo bank yang betul', 'Safe as long as the page shows the correct bank logo']
+    ],
+    'Kod QR hanyalah pautan dalam bentuk gambar. Penipu menampal pelekat palsu di atas yang asal supaya anda ke laman palsu. Menu tidak pernah memerlukan log masuk bank.',
+    'A QR code is just a link in picture form. Scammers stick fake codes over the real ones so you land on a fake site. A menu never needs your bank login.'
+  ),
+
+  make('h8', 'hard', 'layered_call',
+    'Panggilan Berlapis', 'Layered Calls',
+    'Pemanggil pertama mengaku dari syarikat kurier dan berkata ada bungkusan mencurigakan atas nama anda. Dia "memindahkan" panggilan kepada seorang "inspektor polis" yang menyuruh anda kekal dalam talian dan tidak memberitahu sesiapa. Mengapakah penipu menggunakan dua penelefon?',
+    'The first caller claims to be from a courier firm and says a suspicious parcel is in your name. He "transfers" you to a "police inspector" who tells you to stay on the line and tell no one. Why do scammers use two callers?',
+    [
+      ['Kerana seorang penelefon tidak mampu mengendalikan kes yang rumit seperti ini', 'Because one caller alone cannot handle a complicated case like this'],
+      ['Supaya panggilan itu dapat dikesan oleh pihak polis dengan lebih mudah', 'So that the police are able to trace the call a lot more easily'],
+      ['Kerana prosedur sebenar PDRM memerlukan dua pegawai bagi setiap kes', 'Because real PDRM procedure needs two officers for every case'],
+      ['Untuk menambah kredibiliti dan mengasingkan anda daripada orang lain', 'To add credibility and isolate you from people who could warn you', true]
+    ],
+    'Pemindahan kepada "pegawai" menambah kepercayaan, manakala arahan jangan beritahu sesiapa memutuskan anda daripada keluarga atau rakan yang mungkin menyedari ia penipuan. Arahan merahsiakan ialah amaran besar.',
+    'Being transferred to an "officer" adds trust, while the order to tell no one cuts you off from family or friends who might spot the scam. An order to keep it secret is a major warning sign.'
+  ),
+
+  make('h9', 'hard', 'wrong_otp',
+    'OTP Yang Tidak Diminta', 'Unrequested OTP',
+    'Telefon anda menerima SMS kod OTP yang tidak anda minta. Seminit kemudian seorang yang sopan menelefon: "Maaf, saya tersilap taip nombor, boleh bacakan kod itu?" Apakah tindakan yang betul?',
+    'Your phone receives an OTP SMS you did not request. A minute later a polite person calls: "Sorry, I typed the wrong number, could you read out that code?" What is the right action?',
+    [
+      ['Bacakan kod kerana ia kesilapan kecil dan anda membantu orang lain', 'Read it out because it is a small mistake and you are helping someone'],
+      ['Bacakan hanya empat digit pertama kod itu sahaja', 'Read out only the first four digits of the code to them'],
+      ['Minta pemanggil menghantar gambar kad pengenalannya dahulu', 'Ask the caller to send a photo of their ID card first'],
+      ['Jangan kongsi kod; seseorang mungkin cuba log masuk ke akaun anda', 'Do not share it; someone may be trying to log in to your account', true]
+    ],
+    'OTP dihantar kerana ada yang cuba log masuk atau membuat transaksi menggunakan nombor anda. Penipu berlakon tersalah nombor untuk mendapatkannya. Jangan kongsi walaupun sebahagian.',
+    'An OTP is sent because someone is trying to log in or transact using your number. Scammers act out a wrong-number story to get it. Never share it, not even part of it.'
+  ),
+
+  make('h10', 'hard', 'app_permissions',
+    'Kebenaran Aplikasi', 'App Permissions',
+    'Anda memasang aplikasi kertas dinding percuma yang meminta kebenaran membaca SMS dan "Accessibility" (mengawal skrin). Apakah penilaian terbaik?',
+    'You install a free wallpaper app that asks for permission to read SMS and "Accessibility" (control the screen). What is the best assessment?',
+    [
+      ['Biasa sahaja kerana aplikasi percuma memerlukan kebenaran untuk iklan', 'Normal because free apps always need these permissions to show ads'],
+      ['Tolak dan nyahpasang kerana kebenaran itu tiada kaitan dengan kertas dinding', 'Deny and uninstall since the permissions do not fit a wallpaper app', true],
+      ['Benarkan kerana aplikasi dalam kedai aplikasi pasti selamat', 'Allow it because any app in an app store is surely safe'],
+      ['Benarkan sekali sahaja dan tolak pada permintaan berikutnya', 'Allow it once only and deny the next requests']
+    ],
+    'Sesebuah aplikasi hanya patut meminta kebenaran yang sepadan dengan fungsinya. Kebenaran SMS dan Accessibility membolehkan pembacaan OTP dan kawalan skrin. Aplikasi dalam kedai rasmi pun tetap perlu disemak.',
+    'An app should only ask for permissions that match its purpose. SMS and Accessibility permissions allow OTP reading and screen control. Even apps from an official store still need checking.'
+  ),
+
+  make('h11', 'hard', 'boss_video_call',
+    'Panggilan Video Syarikat', 'Company Video Call',
+    'Seorang pekerja kewangan menyertai panggilan video dengan "ketua pegawai eksekutif" dan beberapa "rakan sekerja". Wajah dan suara semuanya kelihatan betul. Mereka mengarahkan pindahan dana segera. Apakah langkah paling selamat?',
+    'A finance employee joins a video call with the "CEO" and several "colleagues". All faces and voices look right. They order an urgent fund transfer. What is the safest step?',
+    [
+      ['Teruskan kerana ramai peserta menyertai panggilan itu', 'Proceed because many participants are on the call'],
+      ['Pindahkan separuh dahulu dan baki selepas mesyuarat tamat', 'Transfer half first and the rest after the meeting ends'],
+      ['Sahkan arahan melalui saluran berasingan atau prosedur kelulusan syarikat', 'Confirm the order through a separate channel or approval process', true],
+      ['Minta mereka mengaktifkan kamera sekali lagi untuk memastikan wajah sama', 'Ask them to switch their cameras on again to check the faces match']
+    ],
+    'Semua peserta panggilan video boleh dipalsukan dengan AI, dan kes sebenar telah menyebabkan kerugian berjuta-juta. Arahan wang mesti disahkan melalui saluran berasingan dan prosedur kelulusan yang sah.',
+    'Every participant on a video call can be faked with AI, and real cases have caused multi-million losses. Money orders must be confirmed through a separate channel and a proper approval process.'
+  ),
+
+  make('h12', 'hard', 'credentials_entered',
+    'Sudah Masukkan Kata Laluan', 'Already Entered Credentials',
+    'Anda baru sedar telah memasukkan nama pengguna dan kata laluan perbankan internet di laman palsu, tetapi belum ada wang berpindah. Apakah tindakan paling tepat sekarang?',
+    'You just realised you entered your internet banking username and password on a fake site, but no money has moved yet. What is the most appropriate action now?',
+    [
+      ['Tukar kata laluan sahaja dan tunggu sehingga ada kesan pada akaun anda', 'Only change the password and wait until something happens to the account'],
+      ['Hubungi bank segera untuk menyekat akses, kemudian tukar kata laluan', 'Contact the bank at once to block access, then change the password', true],
+      ['Tunggu mesej amaran daripada bank sebelum berbuat apa-apa', 'Wait for a warning message from the bank before doing anything'],
+      ['Padam sejarah pelayar dan anggap masalah telah selesai', 'Clear the browser history and consider the problem solved']
+    ],
+    'Penipu boleh memindahkan wang dalam beberapa minit selepas mendapat maklumat log masuk. Menghubungi bank dan NSRC dengan segera membolehkan akses disekat sebelum kerugian berlaku.',
+    'Scammers can move money within minutes of getting login details. Contacting the bank and the NSRC right away lets access be blocked before any loss happens.'
+  ),
+
+  make('h13', 'hard', 'genuine_message',
+    'Mesej Yang Mana Sah', 'Which Message Is Genuine',
+    'Antara empat mesej ini, yang manakah paling berkemungkinan sah?',
+    'Of these four messages, which is the most likely to be genuine?',
+    [
+      ['"Akaun anda ditangguhkan. Sahkan butiran dalam masa 1 jam di pautan ini."', '"Your account is suspended. Verify your details within 1 hour at this link."'],
+      ['"Tahniah, anda menang RM5,000. Bayar cukai RM150 untuk menuntut hadiah anda."', '"Congratulations, you won RM5,000. Pay RM150 tax to claim your prize."'],
+      ['"Transaksi RM250 pada kad anda. Jika bukan anda, semak dalam aplikasi bank."', '"RM250 charged to your card. If not you, check in your bank app."', true],
+      ['"Bungkusan anda tertahan di kastam. Pasang aplikasi ini untuk menjejaknya."', '"Your parcel is held at customs. Install this app to track it."']
+    ],
+    'Mesej yang sah biasanya memberi maklumat tanpa mendesak, tanpa pautan dan tanpa meminta wang atau butiran. Anda disuruh menyemak melalui aplikasi yang anda sendiri buka. Tiga yang lain menggunakan desakan, bayaran dahulu atau fail pemasangan.',
+    'A genuine message usually informs without pressure, without a link and without asking for money or details. You are told to check through an app you open yourself. The other three use pressure, upfront payment or an installation file.'
+  ),
+
+  make('h14', 'hard', 'cod_scam',
+    'Bungkusan Tidak Dipesan', 'Unordered Parcel',
+    'Seorang kurier tiba dengan bungkusan "bayar semasa terima" bernilai RM89 atas nama anda. Anda tidak ingat membuat sebarang pesanan. Apakah tindakan yang betul?',
+    'A courier arrives with a "cash on delivery" parcel worth RM89 in your name. You do not remember ordering anything. What is the right action?',
+    [
+      ['Bayar dahulu dan tuntut balik wang jika bungkusan itu ternyata salah', 'Pay first and claim a refund if the parcel turns out to be wrong'],
+      ['Tekan pautan pada slip untuk menyemak butiran pesanan', 'Tap the link on the slip to check the order details'],
+      ['Tolak bungkusan dan tanya keluarga dahulu sama ada mereka memesan', 'Refuse the parcel and ask your family first whether they ordered it', true],
+      ['Bayar kerana jumlahnya kecil dan mungkin ia daripada ahli keluarga', 'Pay because the amount is small and it may be from a family member']
+    ],
+    'Penipuan ini menghantar barang murah yang tidak dipesan dan bergantung pada rasa serba salah untuk menolak. Bayaran selalunya sukar dituntut balik. Semak dengan keluarga dahulu sebelum membayar.',
+    'This scam delivers cheap goods nobody ordered and relies on your discomfort at refusing. Payments are often hard to get back. Check with family before paying.'
+  ),
+
+  make('h15', 'hard', 'sim_swap',
+    'Isyarat Hilang Tiba-tiba', 'Sudden Loss of Signal',
+    'Telefon anda tiba-tiba kehilangan isyarat (No Service) di kawasan yang biasanya ada liputan. Kemudian rakan memberitahu mereka menerima mesej meminta wang daripada nombor anda. Apakah langkah paling mendesak?',
+    'Your phone suddenly shows No Service in an area that normally has coverage. Then friends tell you they received money requests from your number. What is the most urgent step?',
+    [
+      ['Tunggu beberapa jam kerana ia pasti gangguan rangkaian biasa', 'Wait a few hours because it must be a normal network outage'],
+      ['Hidupkan semula telefon beberapa kali sehingga isyarat kembali', 'Restart the phone a few times until the signal returns'],
+      ['Siarkan amaran di media sosial sahaja dan tunggu isyarat kembali', 'Only post a warning on social media and wait for the signal to return'],
+      ['Gunakan telefon lain untuk segera hubungi telco dan bank anda', 'Use another phone to contact your telco and your bank at once', true]
+    ],
+    'Kehilangan isyarat secara tiba-tiba diikuti aktiviti pelik boleh bermakna kad SIM anda telah dialihkan (SIM swap) supaya penipu menerima OTP anda. Hubungi telco dan bank dengan segera untuk menyekat nombor dan akaun.',
+    'Sudden signal loss followed by strange activity can mean your SIM has been moved (a SIM swap) so scammers receive your OTPs. Contact your telco and bank immediately to block the number and accounts.'
+  ),
+
+  make('h16', 'hard', 'small_fee',
+    'Caj Kecil, Niat Besar', 'Small Fee, Big Aim',
+    'Mesej bungkusan hanya meminta bayaran RM2.50 sebagai "caj pelepasan". Mengapakah penipu sengaja menetapkan jumlah yang sangat kecil?',
+    'A parcel message only asks for RM2.50 as a "release fee". Why do scammers deliberately set such a tiny amount?',
+    [
+      ['Kerana kos sebenar pengendalian bungkusan memang sebanyak itu', 'Because that is the real cost of handling a parcel'],
+      ['Supaya anda tidak curiga dan memasukkan butiran kad di laman palsu', 'So you do not doubt it and enter card details on a fake page', true],
+      ['Supaya bank tidak dapat mengesan transaksi yang terlalu kecil', 'So the bank cannot detect a transaction that small'],
+      ['Kerana jumlah kecil menunjukkan syarikat itu benar-benar wujud', 'Because a small amount shows the company really exists']
+    ],
+    'Jumlah kecil tidak menimbulkan kebimbangan, tetapi penipu sebenarnya mahukan nombor kad, kata laluan atau OTP anda yang boleh digunakan untuk mengosongkan akaun.',
+    'A small amount raises no alarm, but what scammers really want is your card number, password or OTP, which can be used to empty your account.'
+  )
+];
+
+export const EASY_PER_QUIZ = 10;
+export const HARD_PER_QUIZ = 8;
+
+export const quizQuestions = [...easy, ...hard];
