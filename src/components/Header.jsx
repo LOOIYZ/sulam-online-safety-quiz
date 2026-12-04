@@ -8,6 +8,7 @@ export default function Header({
   onToggleSound,
   onOpenEmergency,
   onOpenLeaderboard,
+  hideEmergency = false,
   t
 }) {
   const iconBtn =
@@ -24,14 +25,17 @@ export default function Header({
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
-          <button
-            onClick={onOpenEmergency}
-            className="min-h-[2.75rem] flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white font-extrabold text-base px-3 rounded-xl"
-            aria-label="Talian Kecemasan Scam 997"
-          >
-            <PhoneCall className="w-5 h-5" />
-            <span>997</span>
-          </button>
+          {/* Hidden during the quiz so the hotline number is not shown as a hint */}
+          {!hideEmergency && (
+            <button
+              onClick={onOpenEmergency}
+              className="min-h-[2.75rem] flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white font-extrabold text-base px-3 rounded-xl"
+              aria-label="Talian Kecemasan Scam 997"
+            >
+              <PhoneCall className="w-5 h-5" />
+              <span>997</span>
+            </button>
+          )}
 
           <button onClick={onOpenLeaderboard} className={iconBtn} aria-label={t.viewLeaderboardBtn}>
             <Award className="w-6 h-6" />
