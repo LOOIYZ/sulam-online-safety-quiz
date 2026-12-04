@@ -110,6 +110,7 @@ export default function WelcomeScreen({
           <span>{t.startQuizBtn}</span>
           <ArrowRight className="w-6 h-6" />
         </button>
+        <p className="text-center text-base font-semibold text-slate-600">{t.quizInfo}</p>
       </form>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
