@@ -8,7 +8,7 @@ import Certificate from './components/Certificate';
 import EmergencyDrawer from './components/EmergencyDrawer';
 import LeaderboardModal from './components/LeaderboardModal';
 
-import { quizQuestions as allQuestions } from './data/quizQuestions';
+import { quizQuestions as allQuestions, EASY_PER_QUIZ, HARD_PER_QUIZ } from './data/quizQuestions';
 import { translations } from './data/translations';
 import { sound } from './utils/sound';
 import { 
@@ -27,13 +27,14 @@ function shuffle(list) {
   return a;
 }
 
-// New random question order every attempt. Answer options are shuffled too,
-// except for the link-inspector question, whose on-screen "Pilihan A-D" links
-// must stay in the same order as the options.
+// Builds a fresh quiz for every player / attempt:
+//  - questions 1-10: 10 random questions from the easy (slide based) pool
+//  - questions 11-18: 8 random questions from the hard (beyond the slides) pool
+// Questions are picked and ordered at random, and answer options are shuffled too.
 function buildQuiz() {
-  return shuffle(allQuestions).map((q) =>
-    q.scenarioType === 'url_inspector' ? q : { ...q, options: shuffle(q.options) }
-  );
+  const easy = shuffle(allQuestions.filter((q) => q.tier === 'easy')).slice(0, EASY_PER_QUIZ);
+  const hard = shuffle(allQuestions.filter((q) => q.tier === 'hard')).slice(0, HARD_PER_QUIZ);
+  return [...easy, ...hard].map((q) => ({ ...q, options: shuffle(q.options) }));
 }
 
 export default function App() {
@@ -101,9 +102,12 @@ export default function App() {
     sound.playClick();
   };
 
-  const handleConfirmAnswer = (selectedOptionId) => {
+  // selectedOptionId is null when the 15-second timer ran out with nothing selected.
+  const handleConfirmAnswer = (selectedOptionId, timedOut = false) => {
     const currentQ = quizQuestions[currentIndex];
-    const chosenOpt = currentQ.options.find(opt => opt.id === selectedOptionId);
+    const chosenOpt = selectedOptionId
+      ? currentQ.options.find(opt => opt.id === selectedOptionId)
+      : null;
     const isCorrect = chosenOpt ? chosenOpt.isCorrect : false;
 
     if (isCorrect) {
@@ -126,7 +130,8 @@ export default function App() {
     setPendingAnswer({
       question: currentQ,
       selectedOptionId,
-      isCorrect
+      isCorrect,
+      timedOut
     });
     setIsExplanationOpen(true);
   };
@@ -169,6 +174,7 @@ export default function App() {
         onToggleSound={handleToggleSound}
         onOpenEmergency={() => setIsEmergencyOpen(true)}
         onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+        hideEmergency={currentScreen === 'quiz'}
         t={t}
       />
 
@@ -187,6 +193,7 @@ export default function App() {
 
         {currentScreen === 'quiz' && (
           <QuizCard
+            key={currentIndex}
             question={quizQuestions[currentIndex]}
             currentIndex={currentIndex}
             totalQuestions={quizQuestions.length}
@@ -222,6 +229,7 @@ export default function App() {
         isCorrect={pendingAnswer?.isCorrect}
         question={pendingAnswer?.question}
         selectedOptionId={pendingAnswer?.selectedOptionId}
+        timedOut={pendingAnswer?.timedOut}
         onContinue={handleContinueNext}
         isLastQuestion={currentIndex === quizQuestions.length - 1}
         t={t}
