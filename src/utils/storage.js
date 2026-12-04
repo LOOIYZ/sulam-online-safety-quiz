@@ -6,7 +6,7 @@ const PREFS_KEY = 'sulam_quiz_prefs';
 // Paste your Google Apps Script "Web app" URL here (see LEADERBOARD_SETUP.md).
 // While this is empty the app keeps working with the old per-phone leaderboard.
 // ---------------------------------------------------------------------------
-export const LEADERBOARD_API_URL = import.meta.env.VITE_LEADERBOARD_URL || '';
+export const LEADERBOARD_API_URL = 'https://script.google.com/macros/s/AKfycbz8nAMQAdYZOxZXNXnx9MUlKRJ0LawuI_-qjt6bo1e3JXjc4lVHaW6j4zB4qPkWteCO/exec';
 
 export function isOnlineLeaderboard() {
   return Boolean(LEADERBOARD_API_URL);
