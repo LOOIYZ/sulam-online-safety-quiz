@@ -6,8 +6,10 @@
   /* Bigger base size: every rem-based Tailwind size scales up for older readers */
   html {
     font-size: 120%;
+    overflow-x: hidden;
   }
   body {
+    overflow-x: hidden;
     background-color: #FAF8F5;
     color: #0F172A;
     line-height: 1.6;
