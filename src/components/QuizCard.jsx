@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
-import ScamInspector from './ScamInspector';
+import React, { useState, useEffect, useRef } from 'react';
+import { ArrowRight, Check, Timer } from 'lucide-react';
+
+// Seconds allowed for every question.
+export const QUESTION_SECONDS = 15;
 
 export default function QuizCard({
   question,
@@ -13,17 +15,51 @@ export default function QuizCard({
   onOptionClickSound
 }) {
   const [selectedOptionId, setSelectedOptionId] = useState(null);
+  const [remainingMs, setRemainingMs] = useState(QUESTION_SECONDS * 1000);
+
+  // Refs so the timer always sees the latest selection / callback without restarting.
+  const selectedRef = useRef(null);
+  const lockedRef = useRef(false);
+  const onConfirmRef = useRef(onConfirmAnswer);
+  onConfirmRef.current = onConfirmAnswer;
+
+  // 15-second countdown. App.jsx remounts this component for every question (key),
+  // so each question starts a fresh timer. The timer stops once an answer is locked in.
+  useEffect(() => {
+    const deadline = Date.now() + QUESTION_SECONDS * 1000;
+    const id = setInterval(() => {
+      if (lockedRef.current) {
+        clearInterval(id);
+        return;
+      }
+      const remain = Math.max(0, deadline - Date.now());
+      setRemainingMs(remain);
+      if (remain <= 0) {
+        lockedRef.current = true;
+        clearInterval(id);
+        // Time is up: submit whatever is selected, or no answer (counts as wrong).
+        onConfirmRef.current(selectedRef.current, true);
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, []);
 
   const handleSelect = (id) => {
+    if (lockedRef.current) return;
+    selectedRef.current = id;
     setSelectedOptionId(id);
     if (onOptionClickSound) onOptionClickSound();
   };
 
   const handleConfirm = () => {
-    if (!selectedOptionId) return;
-    onConfirmAnswer(selectedOptionId);
-    setSelectedOptionId(null);
+    if (!selectedOptionId || lockedRef.current) return;
+    lockedRef.current = true;
+    onConfirmAnswer(selectedOptionId, false);
   };
+
+  const secondsLeft = Math.ceil(remainingMs / 1000);
+  const timerPercent = (remainingMs / (QUESTION_SECONDS * 1000)) * 100;
+  const isUrgent = secondsLeft <= 5;
 
   const progressPercent = Math.round(((currentIndex + 1) / totalQuestions) * 100);
 
@@ -53,18 +89,31 @@ export default function QuizCard({
         </div>
       </div>
 
+      {/* Countdown timer */}
+      <div className="mb-4" role="timer" aria-live="off">
+        <div className="flex items-center gap-3">
+          <div
+            className={`flex items-center gap-1.5 font-extrabold text-2xl tabular-nums min-w-[4.5rem] ${
+              isUrgent ? 'text-red-600' : 'text-slate-900'
+            }`}
+          >
+            <Timer className={`w-6 h-6 ${isUrgent ? 'animate-pulse' : ''}`} />
+            <span>{secondsLeft}s</span>
+          </div>
+          <div className="flex-1 bg-slate-200 h-3 rounded-full overflow-hidden">
+            <div
+              className={`h-full rounded-full ${isUrgent ? 'bg-red-600' : 'bg-blue-800'}`}
+              style={{ width: `${timerPercent}%`, transition: 'width 100ms linear' }}
+            />
+          </div>
+        </div>
+      </div>
+
       <div className="bg-white rounded-3xl p-5 sm:p-7 border-2 border-slate-200 shadow-md">
         <h2 className="text-xl sm:text-2xl font-bold text-slate-900 leading-snug mb-4">
           {question.question[lang] || question.question.ms}
         </h2>
 
-        {question.scenarioType && (
-          <ScamInspector
-            scenarioType={question.scenarioType}
-            scenarioData={question.scenarioData}
-            lang={lang}
-          />
-        )}
 
         <div className="space-y-3 mt-5" role="radiogroup">
           {question.options.map((opt, idx) => {
