@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Header from './components/Header';
 import WelcomeScreen from './components/WelcomeScreen';
-import QuizCard from './components/QuizCard';
+import QuizCard, { QUESTION_SECONDS } from './components/QuizCard';
 import ExplanationModal from './components/ExplanationModal';
 import ResultsScreen from './components/ResultsScreen';
 import Certificate from './components/Certificate';
@@ -18,7 +18,13 @@ import {
   fetchOnlineLeaderboard,
   isOnlineLeaderboard,
   getSavedPreferences, 
-  savePreferences 
+  savePreferences,
+  saveSession,
+  loadSession,
+  clearSession,
+  getQueuedScores,
+  queueScore,
+  removeQueuedScore
 } from './utils/storage';
 
 function shuffle(list) {
@@ -40,36 +46,66 @@ function buildQuiz() {
   return [...easy, ...hard].map((q) => ({ ...q, options: shuffle(q.options) }));
 }
 
+// Rebuilds a saved quiz (same questions, same order, same option order) after a page refresh.
+// Returns null if there is nothing valid to restore.
+function restoreSession() {
+  const data = loadSession();
+  if (!data || !['quiz', 'results'].includes(data.screen) || !Array.isArray(data.quiz)) return null;
+  const byId = new Map(allQuestions.map((q) => [q.id, q]));
+  const quiz = [];
+  for (const item of data.quiz) {
+    const q = byId.get(item.id);
+    if (!q) return null; // question bank changed since: start fresh
+    const optById = new Map(q.options.map((o) => [o.id, o]));
+    const options = item.optionIds.map((id) => optById.get(id)).filter(Boolean);
+    if (options.length !== q.options.length) return null;
+    quiz.push({ ...q, options });
+  }
+  if (quiz.length === 0 || data.currentIndex >= quiz.length) return null;
+  let pending = null;
+  if (data.pendingAnswer) {
+    const pq = quiz.find((q) => q.id === data.pendingAnswer.questionId);
+    if (pq) pending = { ...data.pendingAnswer, question: pq };
+  }
+  return { ...data, quiz, pending };
+}
+
 export default function App() {
   const initialPrefs = getSavedPreferences();
+  const [restored] = useState(() => restoreSession());
 
   // App UI State
   const [lang, setLang] = useState(initialPrefs.lang || 'ms');
   const [soundEnabled, setSoundEnabled] = useState(initialPrefs.soundEnabled !== false);
-  const [playerName, setPlayerName] = useState(initialPrefs.lastPlayerName || '');
-  const [playMode, setPlayMode] = useState('individual');
+  const [playerName, setPlayerName] = useState(restored?.playerName ?? initialPrefs.lastPlayerName ?? '');
+  const [playMode, setPlayMode] = useState(restored?.playMode ?? 'individual');
 
   // Screen routing: 'welcome' | 'quiz' | 'results'
-  const [currentScreen, setCurrentScreen] = useState('welcome');
+  const [currentScreen, setCurrentScreen] = useState(restored?.screen ?? 'welcome');
 
   // Quiz Engine State
-  const [quizQuestions, setQuizQuestions] = useState(() => buildQuiz());
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [score, setScore] = useState(0);
-  const [streak, setStreak] = useState(0);
-  const [answersLog, setAnswersLog] = useState({});
-  const [pendingAnswer, setPendingAnswer] = useState(null);
-  const startTimeRef = useRef(Date.now());
+  const [quizQuestions, setQuizQuestions] = useState(() => restored?.quiz ?? buildQuiz());
+  const [currentIndex, setCurrentIndex] = useState(restored?.currentIndex ?? 0);
+  const [score, setScore] = useState(restored?.score ?? 0);
+  const [streak, setStreak] = useState(restored?.streak ?? 0);
+  const [answersLog, setAnswersLog] = useState(restored?.answersLog ?? {});
+  const [pendingAnswer, setPendingAnswer] = useState(restored?.pending ?? null);
+  const startTimeRef = useRef(restored?.startTime ?? Date.now());
+  // When the current question's 15 seconds run out (saved, so a refresh cannot reset it).
+  const [questionDeadline, setQuestionDeadline] = useState(
+    restored?.questionDeadline ?? Date.now() + QUESTION_SECONDS * 1000
+  );
+  const submittingRef = useRef(false);
 
   // Modals
-  const [isExplanationOpen, setIsExplanationOpen] = useState(false);
+  const [isExplanationOpen, setIsExplanationOpen] = useState(Boolean(restored?.isExplanationOpen && restored?.pending));
   const [isCertificateOpen, setIsCertificateOpen] = useState(false);
   const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [leaderboardRecords, setLeaderboardRecords] = useState([]);
   const [leaderboardLoading, setLeaderboardLoading] = useState(isOnlineLeaderboard());
   // A retake in the same session is practice only: it is not saved to any leaderboard.
-  const [isPractice, setIsPractice] = useState(false);
+  const [isPractice, setIsPractice] = useState(restored?.isPractice ?? false);
 
   // Load translations based on lang
   const t = translations[lang] || translations.ms;
@@ -101,6 +137,61 @@ export default function App() {
     if (isLeaderboardOpen) refreshLeaderboard();
   }, [isLeaderboardOpen]);
 
+  // Save progress after every change so a refresh returns to the same screen.
+  useEffect(() => {
+    if (currentScreen === 'welcome') return;
+    saveSession({
+      screen: currentScreen,
+      playerName,
+      playMode,
+      isPractice,
+      quiz: quizQuestions.map((q) => ({ id: q.id, optionIds: q.options.map((o) => o.id) })),
+      currentIndex,
+      score,
+      streak,
+      answersLog,
+      pendingAnswer: pendingAnswer
+        ? {
+            questionId: pendingAnswer.question.id,
+            selectedOptionId: pendingAnswer.selectedOptionId,
+            isCorrect: pendingAnswer.isCorrect,
+            timedOut: pendingAnswer.timedOut
+          }
+        : null,
+      isExplanationOpen,
+      startTime: startTimeRef.current,
+      questionDeadline
+    });
+  }, [currentScreen, playerName, playMode, isPractice, quizQuestions, currentIndex, score, streak,
+      answersLog, pendingAnswer, isExplanationOpen, questionDeadline]);
+
+  // Sends every unsent finished score to the shared leaderboard and keeps retrying
+  // (every 8 seconds, and again after a refresh) until each one goes through.
+  const flushUnsentScores = async () => {
+    if (submittingRef.current) return;
+    const queue = getQueuedScores();
+    if (queue.length === 0) return;
+    submittingRef.current = true;
+    let sentAny = false;
+    for (const entry of queue) {
+      const ok = await submitScoreOnline(entry);
+      if (ok) {
+        removeQueuedScore(entry.qid);
+        sentAny = true;
+      } else {
+        break; // offline: try again later
+      }
+    }
+    submittingRef.current = false;
+    if (sentAny) refreshLeaderboard();
+  };
+
+  useEffect(() => {
+    flushUnsentScores();
+    const id = setInterval(flushUnsentScores, 8000);
+    return () => clearInterval(id);
+  }, []);
+
   const handleToggleLang = () => {
     const nextLang = lang === 'ms' ? 'en' : 'ms';
     setLang(nextLang);
@@ -123,6 +214,7 @@ export default function App() {
     setAnswersLog({});
     setPendingAnswer(null);
     startTimeRef.current = Date.now();
+    setQuestionDeadline(Date.now() + QUESTION_SECONDS * 1000);
     setCurrentScreen('quiz');
     sound.playClick();
   };
@@ -165,6 +257,8 @@ export default function App() {
     setIsExplanationOpen(false);
     if (currentIndex + 1 < quizQuestions.length) {
       setCurrentIndex(prev => prev + 1);
+      setQuestionDeadline(Date.now() + QUESTION_SECONDS * 1000);
+      setPendingAnswer(null);
     } else {
       // Finished all questions!
       if (!isPractice) {
@@ -176,7 +270,8 @@ export default function App() {
           timeSec: Math.round((Date.now() - startTimeRef.current) / 1000)
         };
         saveScoreToLeaderboard(finished);
-        submitScoreOnline(finished).then(refreshLeaderboard);
+        queueScore(finished); // kept until the shared leaderboard confirms it was sent
+        flushUnsentScores();
         refreshLeaderboard();
       }
       setCurrentScreen('results');
@@ -192,7 +287,16 @@ export default function App() {
     setAnswersLog({});
     setPendingAnswer(null);
     startTimeRef.current = Date.now();
+    setQuestionDeadline(Date.now() + QUESTION_SECONDS * 1000);
     setCurrentScreen('quiz');
+    sound.playClick();
+  };
+
+  // Next person on the same phone: forget the finished quiz and go back to the start.
+  const handleNewPlayer = () => {
+    clearSession();
+    setPendingAnswer(null);
+    setCurrentScreen('welcome');
     sound.playClick();
   };
 
@@ -230,6 +334,8 @@ export default function App() {
             totalQuestions={quizQuestions.length}
             currentScore={score}
             onConfirmAnswer={handleConfirmAnswer}
+            deadline={questionDeadline}
+            alreadyAnswered={isExplanationOpen}
             t={t}
             lang={lang}
             onOptionClickSound={() => sound.playClick()}
@@ -246,6 +352,7 @@ export default function App() {
             playMode={playMode}
             isPractice={isPractice}
             onRetake={handleRetakeQuiz}
+            onNewPlayer={handleNewPlayer}
             onOpenCertificate={() => setIsCertificateOpen(true)}
             onOpenEmergency={() => setIsEmergencyOpen(true)}
             t={t}
