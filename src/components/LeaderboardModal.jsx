@@ -8,6 +8,7 @@ export default function LeaderboardModal({
   records,
   onRefresh,
   canClear = true,
+  loading = false,
   t,
   lang
 }) {
@@ -52,7 +53,11 @@ export default function LeaderboardModal({
 
         {/* Content List */}
         <div className="flex-1 overflow-y-auto py-4 space-y-2">
-          {records.length === 0 ? (
+          {loading ? (
+            <div className="text-center py-10 text-slate-500 text-sm font-semibold">
+              {t.loadingRecords}
+            </div>
+          ) : records.length === 0 ? (
             <div className="text-center py-10 text-slate-400 text-xs">
               {t.noRecords}
             </div>
@@ -104,7 +109,9 @@ export default function LeaderboardModal({
                         {entry.name}
                       </div>
                       <div className="text-xs text-slate-500">
-                        {entry.date}
+                        {entry.count > 1
+                          ? `${entry.count} ${lang === 'ms' ? 'orang • purata' : 'members • average'}`
+                          : entry.date}
                       </div>
                     </div>
                   </div>
@@ -127,7 +134,7 @@ export default function LeaderboardModal({
 
         {/* Footer */}
         <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-          {records.length > 0 && canClear && (
+          {!loading && records.length > 0 && canClear && (
             <button
               onClick={handleClear}
               className="text-xs text-red-600 hover:text-red-700 flex items-center gap-1 font-semibold"
