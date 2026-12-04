@@ -1,6 +1,77 @@
 const LEADERBOARD_KEY = 'sulam_quiz_leaderboard';
 const PREFS_KEY = 'sulam_quiz_prefs';
 
+// ---------------------------------------------------------------------------
+// Shared (online) leaderboard
+// Paste your Google Apps Script "Web app" URL here (see LEADERBOARD_SETUP.md).
+// While this is empty the app keeps working with the old per-phone leaderboard.
+// ---------------------------------------------------------------------------
+export const LEADERBOARD_API_URL = import.meta.env.VITE_LEADERBOARD_URL || '';
+
+export function isOnlineLeaderboard() {
+  return Boolean(LEADERBOARD_API_URL);
+}
+
+function formatDate(value) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('ms-MY', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+// Sends one finished quiz to the shared sheet. Never throws (a failed upload must not break the quiz).
+export async function submitScoreOnline(entry) {
+  if (!isOnlineLeaderboard()) return;
+  try {
+    await fetch(LEADERBOARD_API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        name: entry.name,
+        mode: entry.mode,
+        score: entry.score,
+        total: entry.total,
+        timeSec: entry.timeSec
+      })
+    });
+  } catch {
+    // Ignore: the score is still saved on this phone.
+  }
+}
+
+// Reads every phone's scores from the shared sheet. Returns null if it cannot be reached.
+export async function fetchOnlineLeaderboard() {
+  if (!isOnlineLeaderboard()) return null;
+  try {
+    const res = await fetch(LEADERBOARD_API_URL);
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return null;
+    const records = rows.map((r, i) => {
+      const score = Number(r.score) || 0;
+      const total = Number(r.total) || 18;
+      return {
+        id: `${r.time}-${i}`,
+        name: r.name || 'Wira PPR',
+        score,
+        total,
+        timeSec: Number(r.timeSec) || null,
+        percentage: Math.round((score / total) * 100),
+        date: formatDate(r.time)
+      };
+    });
+    records.sort((a, b) => b.score - a.score || (a.timeSec ?? Infinity) - (b.timeSec ?? Infinity));
+    return records.slice(0, 50);
+  } catch {
+    return null;
+  }
+}
+
 export function getLeaderboard() {
   try {
     const raw = localStorage.getItem(LEADERBOARD_KEY);
