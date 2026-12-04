@@ -2,7 +2,7 @@ import React from 'react';
 import { 
   CheckCircle2, 
   XCircle, 
-  Lightbulb, 
+  Clock, 
   ShieldCheck, 
   ArrowRight, 
   BookOpen 
@@ -13,6 +13,7 @@ export default function ExplanationModal({
   isCorrect,
   question,
   selectedOptionId,
+  timedOut,
   onContinue,
   isLastQuestion,
   t,
@@ -21,7 +22,7 @@ export default function ExplanationModal({
   if (!isOpen || !question) return null;
 
   const correctOption = question.options.find(opt => opt.isCorrect);
-  const selectedOption = question.options.find(opt => opt.id === selectedOptionId);
+  const isTimeUp = Boolean(timedOut) && !selectedOptionId;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
@@ -39,6 +40,8 @@ export default function ExplanationModal({
           }`}>
             {isCorrect ? (
               <CheckCircle2 className="w-7 h-7" />
+            ) : isTimeUp ? (
+              <Clock className="w-7 h-7" />
             ) : (
               <XCircle className="w-7 h-7" />
             )}
@@ -47,7 +50,7 @@ export default function ExplanationModal({
             <h3 className={`text-base sm:text-lg font-extrabold ${
               isCorrect ? 'text-emerald-700' : 'text-red-700'
             }`}>
-              {isCorrect ? t.correctTitle : t.incorrectTitle}
+              {isCorrect ? t.correctTitle : isTimeUp ? t.timeUpTitle : t.incorrectTitle}
             </h3>
           </div>
         </div>
@@ -66,24 +69,13 @@ export default function ExplanationModal({
         )}
 
         {/* Why this matters (Pedagogical Explanation) */}
-        <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-4">
+        <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-6">
           <div className="text-xs font-bold text-slate-700 tracking-wide mb-1.5 flex items-center gap-1.5">
             <BookOpen className="w-3.5 h-3.5 text-amber-600" />
             {t.whyItMatters}
           </div>
           <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
             {question.explanation[lang] || question.explanation.ms}
-          </p>
-        </div>
-
-        {/* Golden Safety Tip from Presentation */}
-        <div className="bg-amber-50 rounded-2xl p-4 border border-amber-200 mb-6">
-          <div className="text-xs font-bold text-amber-900 tracking-wide mb-1 flex items-center gap-1.5">
-            <Lightbulb className="w-4 h-4 text-amber-600" />
-            {t.goldenTip}
-          </div>
-          <p className="text-xs sm:text-sm font-bold text-amber-950 leading-relaxed">
-            {question.keyTip[lang] || question.keyTip.ms}
           </p>
         </div>
 
