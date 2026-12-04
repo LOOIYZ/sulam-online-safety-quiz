@@ -42,7 +42,7 @@ export default function WelcomeScreen({
         {steps.map((s) => (
           <div
             key={s.n}
-            className={`${s.tone} ${s.n === 2 ? '' : 'text-white'} rounded-2xl py-3 px-2 text-center font-extrabold text-lg leading-tight`}
+            className={`${s.tone} ${s.n === 2 ? '' : 'text-white'} rounded-2xl py-3 px-1 text-center font-extrabold text-sm sm:text-lg leading-tight min-w-0`}
           >
             <span className="block text-sm font-bold opacity-90">{s.n}</span>
             {s.label}
@@ -60,26 +60,26 @@ export default function WelcomeScreen({
               type="button"
               aria-pressed={playMode === 'individual'}
               onClick={() => setPlayMode('individual')}
-              className={`min-h-[3.5rem] px-3 rounded-2xl border-2 text-lg font-bold flex items-center justify-center gap-2 transition-colors ${
+              className={`min-h-[3.5rem] py-1 px-2 rounded-2xl border-2 text-sm sm:text-lg font-bold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 transition-colors min-w-0 ${
                 playMode === 'individual'
                   ? 'bg-amber-500 text-slate-950 border-amber-600'
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
               }`}
             >
-              <User className="w-6 h-6" />
+              <User className="w-5 h-5 shrink-0" />
               {lang === 'ms' ? 'Individu' : 'Solo'}
             </button>
             <button
               type="button"
               aria-pressed={playMode === 'team'}
               onClick={() => setPlayMode('team')}
-              className={`min-h-[3.5rem] px-3 rounded-2xl border-2 text-lg font-bold flex items-center justify-center gap-2 transition-colors ${
+              className={`min-h-[3.5rem] py-1 px-2 rounded-2xl border-2 text-sm sm:text-lg font-bold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 transition-colors min-w-0 ${
                 playMode === 'team'
                   ? 'bg-amber-500 text-slate-950 border-amber-600'
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
               }`}
             >
-              <Users className="w-6 h-6" />
+              <Users className="w-5 h-5 shrink-0" />
               {lang === 'ms' ? 'Kumpulan' : 'Group'}
             </button>
           </div>
@@ -105,10 +105,10 @@ export default function WelcomeScreen({
 
         <button
           type="submit"
-          className="w-full min-h-[4rem] px-6 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xl rounded-2xl shadow-md transition-colors flex items-center justify-center gap-3 cursor-pointer"
+          className="w-full min-h-[4rem] py-3 px-5 sm:px-6 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-lg sm:text-xl rounded-2xl shadow-md transition-colors flex items-center justify-center gap-3 cursor-pointer"
         >
           <span>{t.startQuizBtn}</span>
-          <ArrowRight className="w-6 h-6" />
+          <ArrowRight className="w-6 h-6 shrink-0" />
         </button>
         <p className="text-center text-base font-semibold text-slate-600">{t.quizInfo}</p>
       </form>
@@ -119,7 +119,7 @@ export default function WelcomeScreen({
           onClick={onOpenLeaderboard}
           className="min-h-[3.5rem] px-4 rounded-2xl border-2 border-slate-300 bg-white text-slate-900 font-bold text-lg flex items-center justify-center gap-2 hover:bg-slate-50"
         >
-          <Award className="w-6 h-6 text-amber-600" />
+          <Award className="w-6 h-6 text-amber-600 shrink-0" />
           <span>{t.viewLeaderboardBtn}</span>
         </button>
         <button
@@ -127,7 +127,7 @@ export default function WelcomeScreen({
           onClick={onOpenEmergency}
           className="min-h-[3.5rem] px-4 rounded-2xl border-2 border-red-300 bg-red-50 text-red-800 font-bold text-lg flex items-center justify-center gap-2 hover:bg-red-100"
         >
-          <PhoneCall className="w-6 h-6" />
+          <PhoneCall className="w-6 h-6 shrink-0" />
           <span>{t.emergencyGuideBtn}</span>
         </button>
       </div>
