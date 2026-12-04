@@ -61,7 +61,9 @@ export const translations = {
     
     reviewAnswersBtn: "Semak Semula Jawapan",
     claimCertificateBtn: "Lihat & Muat Turun Sijil",
-    retakeQuizBtn: "Cuba Kuiz Sekali Lagi",
+    retakeQuizBtn: "Cuba Lagi (Latihan Sahaja)",
+    practiceNote: "Ini percubaan latihan. Skor tidak dikira dalam papan pendahulu. Hanya percubaan pertama anda dikira.",
+    loadingRecords: "Memuatkan papan pendahulu...",
     shareWhatsAppBtn: "Kongsi ke WhatsApp Komuniti",
     
     // Certificate
@@ -156,7 +158,9 @@ export const translations = {
 
     reviewAnswersBtn: "Review Answers",
     claimCertificateBtn: "View & Download Certificate",
-    retakeQuizBtn: "Try Again",
+    retakeQuizBtn: "Try Again (Practice Only)",
+    practiceNote: "This is a practice attempt. Its score does not count on the leaderboard. Only your first attempt counts.",
+    loadingRecords: "Loading leaderboard...",
     shareWhatsAppBtn: "Share to Community WhatsApp",
 
     // Certificate
