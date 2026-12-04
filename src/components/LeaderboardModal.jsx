@@ -7,6 +7,7 @@ export default function LeaderboardModal({
   onClose,
   records,
   onRefresh,
+  canClear = true,
   t,
   lang
 }) {
@@ -126,7 +127,7 @@ export default function LeaderboardModal({
 
         {/* Footer */}
         <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-          {records.length > 0 && (
+          {records.length > 0 && canClear && (
             <button
               onClick={handleClear}
               className="text-xs text-red-600 hover:text-red-700 flex items-center gap-1 font-semibold"
