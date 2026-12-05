@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight, Check, Timer } from 'lucide-react';
 
-// Seconds allowed for every question.
+// Set to true to bring back the countdown timer.
+export const TIMER_ENABLED = false;
+// Seconds allowed for every question (only used when TIMER_ENABLED is true).
 export const QUESTION_SECONDS = 15;
 
 // Long web addresses: allow a line break after / . - so they wrap at natural points
@@ -48,6 +50,7 @@ export default function QuizCard({
   // 15-second countdown. App.jsx remounts this component for every question (key),
   // so each question starts a fresh timer. The timer stops once an answer is locked in.
   useEffect(() => {
+    if (!TIMER_ENABLED) return undefined;
     const end = deadlineRef.current;
     const id = setInterval(() => {
       if (lockedRef.current) {
@@ -112,6 +115,7 @@ export default function QuizCard({
       </div>
 
       {/* Countdown timer */}
+      {TIMER_ENABLED && (
       <div className="mb-4" role="timer" aria-live="off">
         <div className="flex items-center gap-3">
           <div
@@ -130,6 +134,7 @@ export default function QuizCard({
           </div>
         </div>
       </div>
+      )}
 
       <div className="bg-white rounded-3xl p-5 sm:p-7 border-2 border-slate-200 shadow-md">
         <h2 className="text-xl sm:text-2xl font-bold text-slate-900 leading-snug mb-4">

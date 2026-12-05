@@ -1,3 +1,4 @@
+import { TIMER_ENABLED } from './QuizCard';
 import React, { useState } from 'react';
 import { User, Users, ArrowRight, PhoneCall, Award } from 'lucide-react';
 
@@ -111,7 +112,7 @@ export default function WelcomeScreen({
           <span>{t.startQuizBtn}</span>
           <ArrowRight className="w-6 h-6 shrink-0" />
         </button>
-        <p className="text-center text-base font-semibold text-slate-600">{t.quizInfo}</p>
+        <p className="text-center text-base font-semibold text-slate-600">{TIMER_ENABLED ? t.quizInfo : t.quizInfoNoTimer}</p>
       </form>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
