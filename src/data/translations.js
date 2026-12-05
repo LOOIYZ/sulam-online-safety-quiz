@@ -23,6 +23,7 @@ export const translations = {
     modeTeam: "Mod Pasukan / Komuniti",
     startQuizBtn: "Mula Cabaran Kuiz Sekarang",
     quizInfo: "18 soalan • 15 saat setiap soalan • Soalan selepas No. 10 lebih sukar",
+    quizInfoNoTimer: "18 soalan • Soalan selepas No. 10 lebih sukar",
     viewLeaderboardBtn: "Papan Pendahulu (Leaderboard)",
     emergencyGuideBtn: "Kecemasan Scam: Apa Perlu Buat?",
 
@@ -121,6 +122,7 @@ export const translations = {
     modeTeam: "Team / Community Mode",
     startQuizBtn: "Start Quiz Challenge",
     quizInfo: "18 questions • 15 seconds each • Questions after No. 10 get harder",
+    quizInfoNoTimer: "18 questions • Questions after No. 10 get harder",
     viewLeaderboardBtn: "Leaderboard",
     emergencyGuideBtn: "Scammed? Emergency Guide",
 
